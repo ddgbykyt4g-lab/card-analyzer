@@ -1,7 +1,8 @@
 # Card-market value betting analyzer
 
-EPL, La Liga, Serie A, Bundesliga, Ligue 1 and Scottish Premiership yellow/red card markets
-(league codes EPL, LALIGA, SERIEA, BUNDES, LIGUE1, SPL). SQLite DB: `cards.db`, schema in `card_value_schema.sql`.
+EPL, La Liga, Serie A, Bundesliga, Ligue 1, Scottish Premiership, Greek Super League and Belgian Pro League
+yellow/red card markets (league codes EPL, LALIGA, SERIEA, BUNDES, LIGUE1, SPL, GREEK, BELG; Greece and Belgium
+from 29 Nov 2026, `review/TIER1.md`). SQLite DB: `cards.db`, schema in `card_value_schema.sql`.
 
 ## Pipeline (run in order)
 1. Collect data:
@@ -14,7 +15,8 @@ EPL, La Liga, Serie A, Bundesliga, Ligue 1 and Scottish Premiership yellow/red c
      updates its row
    - Loads appointed referees for upcoming fixtures every run from each league's own feed (ESPN lists
      officials only after the match): Premier League API, Scottish FA appointments API, DFB data centre
-     referee schedule, Lega Serie A API, Ligue 1 API, LaLiga API. Usually published days ahead; La Liga's
+     referee schedule, Lega Serie A API, Ligue 1 API, LaLiga API, and for Greece the Hellenic FA's epo.gr (Belgium has
+     no feed: its matches use the league-average referee). Usually published days ahead; La Liga's
      the day before each match (by 16:00 Madrid). Until then a match uses the league-average referee
    - Add `--headed` if an appointments page shows a bot challenge
    - Splits red cards into second yellows and straight reds from ESPN match events; `yellows_1h`/`reds_1h`
@@ -132,6 +134,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
 
 ## Migrations
 - `migrations/001_match_prices.sql` — applied to `cards.db` (pre-match 1X2 market averages).
+- `migrations/003_greece_belgium.sql` — applied to `cards.db` (league rows for GREEK and BELG; data only).
 - `migrations/002_team_fixtures.sql` — NOT applied. Cup/European fixtures for rest-day features
   (`glm_model.py --rest`); backtest showed no gain on match totals. The collector step is a no-op
   until it's applied.
@@ -157,6 +160,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   `agent/SATURDAY.md` step 5 (overs +8%, no tail bets under 40%, long team lines, heavy underdogs, no unders
   for now, Serie A overs must clear +8% with the projection 0.3 cards lower: user's decision, 23 Nov 2026). It reads only; the user decides and places.
 - Experiment A (from 2026-11-10, plan and pass marks in `review/EXPERIMENT_A.md`; background in `REVIEW.md`):
+  Experiment A covers the six original leagues only (`experiment_a.LEAGUES`): Greece and Belgium never enter it.
   `check_prices.py` also prints the model blended 50/50 with Sky Bet's de-vigged price and a second "blend
   rule" verdict (blended value +2%). The current-rule verdict is unchanged. `python review/experiment_a.py pick`
   lists the week's benchmark matches (about a quarter of fixtures, fixed by a hash of the ESPN id, chosen

@@ -29,3 +29,17 @@ worldfootball.net, another historical source, refuses automated requests (403) a
 Backtest with referees: Greece +0.0357 a match (CI +0.014 to +0.059) against +0.0356 without. Referees add
 nothing measurable in Greece, unlike the six live leagues (where they improved every untuned season). The Greek
 edge comes from team discipline, provocation, fouls and match odds.
+
+## Live from 29 Nov 2026 (branch greece-belgium)
+
+Greece and Belgium joined `cards.db` and the live model (migration 003; 2022-27 loaded, referees from ESPN and,
+for Greece, epo.gr). `python review/gb_live_check.py BEFORE.db AFTER.db`, walk-forward 2024-27, fixed bar: the six
+live leagues must not lose more than 0.004 log-loss a match.
+
+| | Matches | Change / gain | 95% CI |
+|---|---|---|---|
+| Six live leagues, with the new leagues in the fit | 4,590 | -0.0002 | -0.0008 to +0.0004 (OK) |
+| Belgium, gain over league average | 730 | +0.0333 | +0.014 to +0.054 (projected 4.01, actual 4.03) |
+| Greece, gain over league average | 545 | +0.0303 | +0.001 to +0.059 (projected 5.67, actual 5.52) |
+
+Experiment A keeps its six original leagues. No referee alerts for the new leagues (Belgium has no feed).
