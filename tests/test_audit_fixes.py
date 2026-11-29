@@ -194,6 +194,15 @@ def test_reminders_list_unpriced_benchmark_matches_and_closing_screenshots(db):
     assert reminders(db, now, hours=12) == []                                           # nothing due yet
 
 
+def test_new_leagues_stay_out_of_experiment_a(db):
+    from experiment_a import is_benchmark, reminders
+    eid = next(f"espn-fx:{i}" for i in range(401870000, 401871000) if is_benchmark(f"espn-fx:{i}"))
+    db.execute("UPDATE matches SET external_id = ? WHERE match_id = 1", (eid,))
+    db.execute("UPDATE leagues SET code = 'GREEK' WHERE code = 'EPL'")      # the same fixture in a league added later
+    db.commit()
+    assert reminders(db, datetime(2026, 10, 9, 12, 0, tzinfo=timezone.utc)) == []
+
+
 def test_remind_prints_nothing_when_nothing_is_due(db, tmp_path, capsys):
     from argparse import Namespace
     from experiment_a import cmd_remind

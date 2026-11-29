@@ -37,6 +37,10 @@ NEED, GIVE_UP = 150, 300   # priced benchmark matches: first verdict, and where 
 ISO = "%Y-%m-%dT%H:%M:%SZ"
 UK = ZoneInfo("Europe/London")
 SIDE = {"TOTAL_CARDS": "total", "HOME_CARDS": "home", "AWAY_CARDS": "away"}
+# The leagues the experiment started with. Greece and Belgium (live from 29 Nov 2026) stay out: adding fixtures to
+# the benchmark would change the experiment (CLAUDE.md), so it keeps its original population.
+LEAGUES = ("EPL", "LALIGA", "SERIEA", "BUNDES", "LIGUE1", "SPL")
+IN_LEAGUES = "l.code IN (" + ", ".join(f"'{c}'" for c in LEAGUES) + ")"
 
 
 def event_id(external_id: str | None) -> str:
@@ -56,7 +60,8 @@ def cmd_pick(args) -> int:
         """SELECT m.external_id, m.kickoff_utc, l.code, h.name, a.name
            FROM matches m JOIN seasons s USING (season_id) JOIN leagues l USING (league_id)
            JOIN teams h ON h.team_id = m.home_team_id JOIN teams a ON a.team_id = m.away_team_id
-           WHERE m.status = 'scheduled' AND m.kickoff_utc > ? AND m.kickoff_utc <= ? ORDER BY m.kickoff_utc""",
+           WHERE m.status = 'scheduled' AND m.kickoff_utc > ? AND m.kickoff_utc <= ? AND """ + IN_LEAGUES + """
+           ORDER BY m.kickoff_utc""",
         (now.strftime(ISO), (now + timedelta(days=7)).strftime(ISO))) if is_benchmark(r[0])]
     if not rows:
         print("No benchmark matches in the next 7 days.")
@@ -111,7 +116,7 @@ def reminders(con: sqlite3.Connection, now: datetime, hours: float = 48) -> list
         """SELECT m.external_id, m.kickoff_utc, l.code, h.name, a.name
            FROM matches m JOIN seasons s USING (season_id) JOIN leagues l USING (league_id)
            JOIN teams h ON h.team_id = m.home_team_id JOIN teams a ON a.team_id = m.away_team_id
-           WHERE m.status = 'scheduled' AND m.kickoff_utc > ? AND m.kickoff_utc <= ?
+           WHERE m.status = 'scheduled' AND m.kickoff_utc > ? AND m.kickoff_utc <= ? AND """ + IN_LEAGUES + """
              AND NOT EXISTS (SELECT 1 FROM odds_snapshots o JOIN bookmakers b USING (bookmaker_id)
                              JOIN markets mk USING (market_id)
                              WHERE o.match_id = m.match_id AND b.name = 'Sky Bet' AND mk.code = 'TOTAL_CARDS'
@@ -199,7 +204,8 @@ def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str) ->
             FROM odds_snapshots o JOIN markets mk USING (market_id) JOIN bookmakers b USING (bookmaker_id)
             JOIN matches m ON m.match_id = o.match_id JOIN teams h ON h.team_id = m.home_team_id
             JOIN teams a ON a.team_id = m.away_team_id LEFT JOIN match_prices p ON p.match_id = m.match_id
-            WHERE b.name = 'Sky Bet' AND mk.code IN ('TOTAL_CARDS', 'HOME_CARDS', 'AWAY_CARDS')
+            JOIN seasons se ON se.season_id = m.season_id JOIN leagues l ON l.league_id = se.league_id
+            WHERE b.name = 'Sky Bet' AND mk.code IN ('TOTAL_CARDS', 'HOME_CARDS', 'AWAY_CARDS') AND """ + IN_LEAGUES + """
               AND o.captured_at < m.kickoff_utc AND o.captured_at >= ? ORDER BY o.captured_at""", (since,)):
         snaps.append(dict(s))
     out = []

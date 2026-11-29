@@ -21,7 +21,8 @@ from settle import ESPN_CARDS, describe, disputes, read_espn_cards  # noqa: E402
 ISO = "%Y-%m-%dT%H:%M:%SZ"
 LOG_PROBLEMS = re.compile(r"Traceback|step failed|no rows at|fixtures\.csv unavailable|Unmatched team|"
                           r"HTTP [45]\d\d|giving up")
-# Hours ahead by which each league has named its referees (La Liga: the day before, by 16:00 Madrid)
+# Hours ahead by which each league has named its referees (La Liga: the day before, by 16:00 Madrid). Greece (epo.gr)
+# and Belgium (no feed: every match uses the league-average referee) are left out, so they raise no false alarms.
 REF_HOURS = {"EPL": 48, "SPL": 48, "BUNDES": 48, "SERIEA": 48, "LIGUE1": 48, "LALIGA": 18}
 MISSING_REFS = 3  # finished matches in 14 days with no referee, per league, before it's flagged
 STALE_RESULTS = 3  # more unfinished matches than this from 2-10 days ago means results stopped arriving
