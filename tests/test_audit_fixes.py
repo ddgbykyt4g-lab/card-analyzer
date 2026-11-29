@@ -159,6 +159,21 @@ def test_clv_against_sky_bets_closing_screenshot(db):
     assert sky_clv(db, "2026-10-10") == []         # bets placed before the start date don't count
 
 
+def test_settle_stores_closing_odds_and_clv_on_the_bet(db, capsys):
+    from settle import record_clv, report
+    bet = add_bet(db, "TOTAL_CARDS", "over", 4.5, 2.2, notes="manual entry: test")
+    db.execute("""INSERT INTO odds_snapshots (match_id, bookmaker_id, market_id, line, over_odds, under_odds, captured_at)
+                  SELECT 1, 1, market_id, 4.5, 2.0, 1.8, '2026-10-10T11:10:00Z' FROM markets WHERE code = 'TOTAL_CARDS'""")
+    db.commit()
+    assert record_clv(db) == 1
+    odds, clv = db.execute("SELECT closing_odds, clv FROM value_bets WHERE bet_id = ?", (bet,)).fetchone()
+    fair_p = (1 / 2.0) / (1 / 2.0 + 1 / 1.8)
+    assert odds == 2.0 and clv == pytest.approx(2.2 * fair_p - 1)       # Sky Bet's closing over price, CLV vs fair
+    report(db)
+    assert "Closing-line value (Sky Bet's price in the 30 minutes before kickoff, margin removed): 1 of 1 bets" \
+        in capsys.readouterr().out
+
+
 # Screenshot reminders for the daily and Saturday phone alerts
 def test_reminders_list_unpriced_benchmark_matches_and_closing_screenshots(db):
     from experiment_a import is_benchmark, reminders

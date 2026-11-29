@@ -95,7 +95,8 @@ def sky_clv(con: sqlite3.Connection, since: str) -> list[dict]:
         if p_over is None:
             continue
         p = p_over if sel == "over" else 1 - p_over
-        out.append(dict(bet_id=bet_id, clv=odds * p - 1, assumed=assumed, captured_at=close[2]))
+        out.append(dict(bet_id=bet_id, clv=odds * p - 1, assumed=assumed, captured_at=close[2],
+                        close_odds=close[0] if sel == "over" else close[1]))
     return out
 
 

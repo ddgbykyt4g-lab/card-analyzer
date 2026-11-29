@@ -87,6 +87,8 @@ jobs:
 
       - name: Collect data and settle bets
         run: |
+          # screenshot prices transcribed in a session: load them (re-running is harmless) for closing-line value
+          for f in data/prices/*.txt; do python agent/log_prices.py --db cards.db "$f" | tail -1; done
           python collect_cards.py --db cards.db --season ${{ steps.season.outputs.label }} --no-cups 2>&1 | tee /tmp/collect.log
           python settle.py --db cards.db --report | tee /tmp/settle.txt
 

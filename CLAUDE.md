@@ -168,6 +168,9 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   Amended 11 Nov 2026, before any benchmark match was scored: closing-line value is measured against Sky Bet's
   own closing price (a screenshot of the bet's line in the 30 minutes before kickoff, `sky_clv`), not Betfair's;
   the Betfair logger (PR #1) is shelved until an edge is shown.
+  From 29 Nov 2026 `settle.py` stores each staked bet's closing price and that CLV in `value_bets.closing_odds`/`clv`
+  (`--report` prints the mean), and the daily and Saturday runs load every `data/prices/*.txt` into `cards.db` first.
+  CLV is against the fair (margin-removed) close, so a price that didn't move shows about -8%: Sky Bet's margin.
 - Don't change the schema without asking; propose migrations as new `.sql` files.
 - Don't lower the per-host throttles in `HOST_INTERVAL`.
 - Fix unmatched team or referee names by inserting rows into `name_aliases`, not by editing code.

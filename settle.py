@@ -264,8 +264,32 @@ def report(con: sqlite3.Connection) -> None:
     adj = [r for r in manual if "adj_p=" in (r[7] or "")]
     line("  ...with a research-adjusted prob", adj)
     line("Model paper bets (value_finder)", paper)
+    clv = [r[0] for r in con.execute("SELECT clv FROM value_bets WHERE stake > 0 AND clv IS NOT NULL")]
+    total = sum(1 for r in manual if r[1] != "void")
+    if clv:
+        beat = sum(c > 0 for c in clv)
+        print(f"\nClosing-line value (Sky Bet's price in the 30 minutes before kickoff, margin removed): "
+              f"{len(clv)} of {total} bets, mean {sum(clv) / len(clv):+.1%}, {beat} beat the close")
+    else:
+        print(f"\nClosing-line value: none of {total} bets has a closing screenshot yet")
     print("\n'exp W' = wins the model expected; 'flat-1u' = profit staking 1 unit on each settled bet.")
     print("Hundreds of settled bets are needed before any of these numbers mean much.")
+
+
+def record_clv(con: sqlite3.Connection) -> int:
+    """Store each staked bet's Sky Bet closing price and closing-line value (experiment A's sky_clv: the latest
+    screenshot of the same line in the 30 minutes before kickoff, margin removed) in value_bets.closing_odds and
+    .clv. Bets with no such screenshot are left empty. Returns how many bets have one."""
+    review = str(Path(__file__).resolve().parent / "review")
+    if review not in sys.path:
+        sys.path.insert(0, review)
+    from experiment_a import sky_clv
+    closes = sky_clv(con, "2000-01-01")
+    for c in closes:
+        con.execute("UPDATE value_bets SET closing_odds = ?, clv = ? WHERE bet_id = ?",
+                    (c["close_odds"], c["clv"], c["bet_id"]))
+    con.commit()
+    return len(closes)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -289,6 +313,10 @@ def main(argv: list[str] | None = None) -> int:
         c = confirm(con, int(args.confirm[0]), args.confirm[1], espn)
         print(f"Bet #{c['bet_id']} recorded as {c['result']} ({c['profit']:+.2f})")
     done = settle(con, espn)
+    try:
+        record_clv(con)
+    except Exception as e:  # never let the closing-price bookkeeping stop settlement
+        log.warning("closing-line value not recorded: %s", e)
     pending = con.execute("SELECT COUNT(*) FROM value_bets WHERE result = 'pending'").fetchone()[0]
     print(f"{len(done)} bets settled, {pending} still pending")
     for d in disputes(con, espn):
