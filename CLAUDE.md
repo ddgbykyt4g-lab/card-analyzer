@@ -159,6 +159,9 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   minimum odds and a verdict per line for matches not yet kicked off, applying the shortlist rules of
   `agent/SATURDAY.md` step 5 (overs +8%, no tail bets under 40%, long team lines, heavy underdogs, no unders
   for now, Serie A overs must clear +8% with the projection 0.3 cards lower: user's decision, 23 Nov 2026). It reads only; the user decides and places.
+- Rule audit (from 3 Dec 2026): `python review/rule_audit.py` scores every screenshotted Sky Bet over by the rule that
+  turned it away (tail, heavy underdog, Serie A caution, edge above 20%, near misses at +5-8%) against the result,
+  with the bets the rules allowed for comparison; the Saturday price sheet appends it. Judge a rule on 30+ matches.
 - Experiment A (from 2026-11-10, plan and pass marks in `review/EXPERIMENT_A.md`; background in `REVIEW.md`):
   Experiment A covers the six original leagues only (`experiment_a.LEAGUES`): Greece and Belgium never enter it.
   `check_prices.py` also prints the model blended 50/50 with Sky Bet's de-vigged price and a second "blend

@@ -120,6 +120,12 @@ jobs:
             echo '```'
             cat /tmp/settle.txt
             echo '```'
+            echo
+            echo "## Rule audit (lines each shortlist rule turned away, scored)"
+            echo
+            echo '```'
+            python review/rule_audit.py || echo "rule audit failed"
+            echo '```'
           } > "reports/$day-prices.md"
 
       - name: Log projections

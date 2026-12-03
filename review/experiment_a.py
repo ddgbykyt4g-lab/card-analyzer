@@ -177,7 +177,7 @@ def latest_prices(snaps: list[dict]) -> dict[tuple, dict]:
     return {k: two.get(k, v) for k, v in any_.items()}
 
 
-def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str) -> list[dict]:
+def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str, leagues=LEAGUES) -> list[dict]:
     """The latest pre-kickoff Sky Bet price of each match/market/line captured since `since`, settled, with
     the model probability logged before the price was captured. Outcomes prefer ESPN's count (CLAUDE.md)."""
     espn = {r["espn_id"]: r for r in csv.DictReader(open(espn_path))} if os.path.exists(espn_path) else {}
@@ -200,13 +200,14 @@ def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str) ->
     snaps = []
     for s in con.execute("""
             SELECT o.match_id, o.line, o.over_odds, o.under_odds, o.captured_at, mk.code, m.external_id,
-                   h.name || ' v ' || a.name AS fixture, p.p_home, p.p_away
+                   h.name || ' v ' || a.name AS fixture, p.p_home, p.p_away, l.code AS league
             FROM odds_snapshots o JOIN markets mk USING (market_id) JOIN bookmakers b USING (bookmaker_id)
             JOIN matches m ON m.match_id = o.match_id JOIN teams h ON h.team_id = m.home_team_id
             JOIN teams a ON a.team_id = m.away_team_id LEFT JOIN match_prices p ON p.match_id = m.match_id
             JOIN seasons se ON se.season_id = m.season_id JOIN leagues l ON l.league_id = se.league_id
-            WHERE b.name = 'Sky Bet' AND mk.code IN ('TOTAL_CARDS', 'HOME_CARDS', 'AWAY_CARDS') AND """ + IN_LEAGUES + """
-              AND o.captured_at < m.kickoff_utc AND o.captured_at >= ? ORDER BY o.captured_at""", (since,)):
+            WHERE b.name = 'Sky Bet' AND mk.code IN ('TOTAL_CARDS', 'HOME_CARDS', 'AWAY_CARDS')
+              AND l.code IN (""" + ", ".join("?" * len(leagues)) + """)
+              AND o.captured_at < m.kickoff_utc AND o.captured_at >= ? ORDER BY o.captured_at""", (*leagues, since)):
         snaps.append(dict(s))
     out = []
     for s in latest_prices(snaps).values():
@@ -218,11 +219,13 @@ def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str) ->
         if side == "total":
             pmf = [float(x) for x in r["pmf"].split()]
             p = 1 - sum(pmf[:math.floor(s["line"]) + 1])
+            mu = float(r["mu_total"])
         else:
-            p = pois_over(float(r[f"mu_{side}"]), s["line"])
+            mu = float(r[f"mu_{side}"])
+            p = pois_over(mu, s["line"])
         mkt, assumed = market_prob(s["over_odds"], s["under_odds"])
         p_win = None if side == "total" else s["p_home"] if side == "home" else s["p_away"]
-        out.append(dict(s, side=side, p=p, mkt=mkt, assumed=assumed, mix=blend(p, mkt),
+        out.append(dict(s, side=side, p=p, mu=mu, mu_total=float(r["mu_total"]), mkt=mkt, assumed=assumed, mix=blend(p, mkt),
                         y=float(actual[s["match_id"]][side] > s["line"]), event=event_id(s["external_id"]),
                         underdog=p_win is not None and p_win < 0.20))
     return out

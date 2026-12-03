@@ -1,0 +1,32 @@
+"""review/rule_audit.py: each priced over lands in the group of the first shortlist rule that turns it away."""
+import sys
+
+from conftest import ROOT
+
+sys.path.insert(0, str(ROOT / "review"))
+from rule_audit import audit, group  # noqa: E402
+
+
+def line(p, odds, side="total", ln=3.5, underdog=False, league="EPL", mu=4.0, mu_total=4.0, y=1.0, match_id=1):
+    return dict(p=p, over_odds=odds, side=side, line=ln, underdog=underdog, league=league, mu=mu,
+                mu_total=mu_total, y=y, match_id=match_id)
+
+
+def test_groups_follow_the_rules_in_order():
+    assert group(line(0.60, 1.90)) == "bet"                                          # +14%
+    assert group(line(0.35, 3.50)) == "tail"                                         # +23% but under 40%
+    assert group(line(0.58, 1.90, side="away", ln=2.5, underdog=True)) == "underdog"
+    assert group(line(0.58, 1.90, side="away", ln=1.5, underdog=True)) == "bet"     # 2+ is allowed
+    assert group(line(0.55, 2.30, side="home", ln=2.5, mu=2.8)) == "big_edge"        # +26% on 3+
+    assert group(line(0.57, 1.88)) == "near_miss"                                    # +7%
+    assert group(line(0.50, 1.90)) is None                                           # -5%
+    # Serie A: +10% on the raw model, below the bar with the projection 0.3 lower
+    assert group(line(0.55, 2.00, league="SERIEA", mu=3.6)) == "serie_a"
+
+
+def test_audit_counts_wins_and_flat_profit():
+    rows = [line(0.57, 1.88, y=1.0, match_id=1), line(0.57, 1.88, y=0.0, match_id=2),
+            line(0.50, 1.90, y=1.0, match_id=3)]                                     # the last is in no group
+    a = audit(rows, __import__("numpy").random.default_rng(1))["near_miss"]
+    assert a["n"] == 2 and a["matches"] == 2 and a["wins"] == 1
+    assert abs(a["profit"] - (0.88 - 1) / 2) < 1e-9
