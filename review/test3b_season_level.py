@@ -29,7 +29,8 @@ BAR = 0.004
 def walk(con, seasons, priors, cfg=GLMConfig()):
     d = Data(con, weights=SKY, fouls=cfg.fouls, fouls_prior=cfg.fouls_prior, half_life=cfg.half_life_days)
     model = CardGLM(d, cfg)
-    test = np.where(d.finished & np.isin(d.season, seasons))[0]
+    season_of = np.asarray(d.season)
+    test = np.where(d.finished & np.isin(season_of, seasons))[0]
     weeks = (d.day[test] + 3) // 7
     out = []
     for wk in sorted(set(weeks.tolist())):
@@ -39,10 +40,10 @@ def walk(con, seasons, priors, cfg=GLMConfig()):
         model.fit(train, start)
         th, ta, _ = model.predict(train)
         fit_t, y_t = th + ta, d.y[2 * train] + d.y[2 * train + 1]
-        lg_t, se_t = d.lg[2 * train], d.season[train]
+        lg_t, se_t = d.lg[2 * train], season_of[train]
         mh, ma, sizes = model.predict(idx)
         for j, i in enumerate(idx):
-            lg, season = int(d.lg[2 * i]), d.season[i]
+            lg, season = int(d.lg[2 * i]), season_of[i]
             m = (lg_t == lg) & (se_t == season)
             n, fit, y = int(m.sum()), float(fit_t[m].sum()), float(y_t[m].sum())
             fac = {p: ((y / fit if fit > 0 else 1.0) * n + p) / (n + p) for p in priors}

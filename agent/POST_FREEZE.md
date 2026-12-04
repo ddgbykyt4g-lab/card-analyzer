@@ -18,6 +18,14 @@ a confirmation read on fresh matches.
   in the sensitivity grid reaches the bar (best +0.0023). The walk-forward 2026-27 league biases are small
   (EPL +0.26, La Liga +0.12, Serie A -0.31); the live log's larger gaps (La Liga +0.58, EPL +0.53 on 50
   matches each, standard error about 0.28) are mostly noise.
+- **Test 3b, season-to-date league level: FAIL** (4 Dec, `review/test3b_season_level.py`, fixed before running:
+  each league scaled by its actual/fitted cards on the current season's training matches, 60-match prior).
+  -0.0026 a match on 2024-27 (CI -0.0039 to -0.0014): it makes projections worse, in every untuned season and at
+  every prior from 20 to 200. The fit already absorbs the season's level on its training matches (factors near 1),
+  so the leftover gap on new matches can't be predicted from them. Walk-forward 2026-27 biases: EPL +0.32
+  (se 0.17), La Liga +0.24 (0.17), Serie A -0.35 (0.15), Belgium +0.17, Greece +0.01, the rest within 0.13.
+  The live log's larger EPL/La Liga gaps (+0.53/+0.62) are about one standard error above these: no correction.
+  Serie A's backtest bias (-0.35) keeps supporting the Serie A caution.
 - **Test 1, curved underdog term: FAIL** (22 Nov, `review/test1_curved_underdog.py`). gap x |gap| added to
   the 1X2 terms: match totals -0.0000 a match on 2024-27 (CI -0.0001 to +0.0000), team rows -0.0004; gap cubed
   the same. Heavy underdogs (own win probability under 20%, 1,619 team rows) are not over-projected: actual
