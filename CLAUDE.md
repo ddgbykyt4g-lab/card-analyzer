@@ -2,7 +2,7 @@
 
 EPL, La Liga, Serie A, Bundesliga, Ligue 1, Scottish Premiership, Greek Super League and Belgian Pro League
 yellow/red card markets (league codes EPL, LALIGA, SERIEA, BUNDES, LIGUE1, SPL, GREEK, BELG; Greece and Belgium
-from 29 Nov 2026, `review/TIER1.md`). SQLite DB: `cards.db`, schema in `card_value_schema.sql`.
+from 29 Nov 2026, `review/TIER1.md`; Sky Bet has no Greek card markets as of 6 Dec 2026, so Greece is model-only). SQLite DB: `cards.db`, schema in `card_value_schema.sql`.
 
 ## Pipeline (run in order)
 1. Collect data:

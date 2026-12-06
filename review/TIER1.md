@@ -43,3 +43,9 @@ live leagues must not lose more than 0.004 log-loss a match.
 | Greece, gain over league average | 545 | +0.0303 | +0.001 to +0.059 (projected 5.67, actual 5.52) |
 
 Experiment A keeps its six original leagues. No referee alerts for the new leagues (Belgium has no feed).
+
+## Sky Bet coverage (6 Dec 2026)
+
+Greece: Sky Bet lists **no card markets** for Super League matches (checked on four fixtures, 6 Dec). The league stays
+in the fit (it costs the six leagues nothing, `gb_live_check.py`) in case Sky Bet adds them; no Greek bets meanwhile.
+Belgium: not yet checked.
