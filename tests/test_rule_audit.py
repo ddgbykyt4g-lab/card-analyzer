@@ -30,3 +30,14 @@ def test_audit_counts_wins_and_flat_profit():
     a = audit(rows, __import__("numpy").random.default_rng(1))["near_miss"]
     assert a["n"] == 2 and a["matches"] == 2 and a["wins"] == 1
     assert abs(a["profit"] - (0.88 - 1) / 2) < 1e-9
+
+
+def test_unders_scored_on_their_own_side():
+    from rule_audit import is_under
+    u = dict(line(0.40, 2.40, y=0.0, match_id=4), under_odds=2.30)                 # under p 0.60 x 2.30: +38%
+    assert is_under(u)
+    assert not is_under(dict(u, under_odds=1.70))                                    # +2%: below +5%
+    assert not is_under(dict(u, p=0.65, under_odds=3.0))                             # model under 35%: tail
+    assert not is_under(line(0.40, 2.40))                                            # no under price quoted
+    a = audit([u, dict(u, y=1.0, match_id=5)], __import__("numpy").random.default_rng(1))["under"]
+    assert a["n"] == 2 and a["wins"] == 1 and abs(a["profit"] - (2.30 - 1 - 1) / 2) < 1e-9

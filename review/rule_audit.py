@@ -15,6 +15,9 @@ that screenshot, as experiment A scores them) goes into the first group that fit
   serie_a         value +8%, but not with the Serie A projection 0.3 lower     (rule: Serie A caution)
   big_edge        value above +20% on a team line of 3+                        (warning: edge too big)
   near_miss       value +5% to +8%, model 40% or more                          (just short of the bar)
+  under           the under side, value +5% or more and model 40% or more    (rule: no unders while the model runs
+                  low; added 6 Dec 2026 after Getafe v Valencia, where Sky Bet was a card above the model and the
+                  under 5.5 won). Scored separately: a line can be both a blocked over and a backed under
 Value is the model's: p x odds - 1. For each group: lines, matches, wins against the model's expected wins, and
 the flat profit a line at 1 unit, with a 95% interval resampled by match (lines of one match move together).
 Read-only. Several lines of one match can land in a group, so the match count is the real sample size.
@@ -34,6 +37,7 @@ from wf import ROOT, pois_over  # noqa: E402
 from check_prices import BIG_EDGE, LONG_TEAM_LINE, OVER_EV, SHADE_LEAGUES, TAIL_P  # noqa: E402
 
 NEAR = 0.05
+UNDER_EV = 0.05
 GROUPS = ("bet", "tail", "underdog", "serie_a", "big_edge", "near_miss")
 ALL_LEAGUES = ("EPL", "LALIGA", "SERIEA", "BUNDES", "LIGUE1", "SPL", "GREEK", "BELG")
 
@@ -71,18 +75,31 @@ def group(r: dict) -> str | None:
     return None
 
 
+def is_under(r: dict) -> bool:
+    """An under the model backs (blocked by the no-unders rule): under price quoted, model under 40% or more,
+    and under value +5% or more (the unders bar in agent/SATURDAY.md)."""
+    if not r.get("under_odds"):
+        return False
+    q = 1 - r["p"]
+    return q >= TAIL_P and q * r["under_odds"] - 1 >= UNDER_EV
+
+
+def summary(rows: list[dict], won, odds, p, rng) -> dict:
+    if not rows:
+        return dict(n=0)
+    profit = np.array([won(r) * odds(r) - 1 for r in rows])
+    matches = np.array([r["match_id"] for r in rows])
+    lo, hi = cluster_ci(profit, matches, rng) if len(set(matches)) > 1 else (float("nan"), float("nan"))
+    return dict(n=len(rows), matches=len(set(matches)), wins=int(sum(won(r) for r in rows)),
+                expected=float(sum(p(r) for r in rows)), profit=float(profit.mean()), lo=lo, hi=hi)
+
+
 def audit(lines: list[dict], rng) -> dict[str, dict]:
-    out = {}
-    for g in GROUPS:
-        rows = [r for r in lines if abs(r["line"] % 1 - 0.5) < 1e-9 and group(r) == g]
-        if not rows:
-            out[g] = dict(n=0)
-            continue
-        profit = np.array([r["y"] * r["over_odds"] - 1 for r in rows])
-        matches = np.array([r["match_id"] for r in rows])
-        lo, hi = cluster_ci(profit, matches, rng) if len(set(matches)) > 1 else (float("nan"), float("nan"))
-        out[g] = dict(n=len(rows), matches=len(set(matches)), wins=int(sum(r["y"] for r in rows)),
-                      expected=float(sum(r["p"] for r in rows)), profit=float(profit.mean()), lo=lo, hi=hi)
+    half = [r for r in lines if abs(r["line"] % 1 - 0.5) < 1e-9]
+    out = {g: summary([r for r in half if group(r) == g], lambda r: r["y"], lambda r: r["over_odds"],
+                      lambda r: r["p"], rng) for g in GROUPS}
+    out["under"] = summary([r for r in half if is_under(r)], lambda r: 1 - r["y"], lambda r: r["under_odds"],
+                           lambda r: 1 - r["p"], rng)
     return out
 
 
