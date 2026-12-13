@@ -54,7 +54,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
 ## Saturday agent
 - A scheduled routine runs `agent/SATURDAY.md` each Saturday morning: updates data, settles bets,
   prices the day's matches, researches team news and writes `reports/<date>.md` with a shortlist of
-  minimum acceptable odds. It never places bets.
+  minimum acceptable odds (up to 15, one per match, from 13 Dec 2026) and the Sky Bet tabs to screenshot. It never places bets.
   It then sends a phone alert with `agent/notify.sh` (ntfy.sh; private topic in the `NTFY_TOPIC`
   environment variable, never written to files).
 
@@ -162,7 +162,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   `agent/SATURDAY.md` step 5 (overs +5%, no tail bets under 40%, long team lines, heavy underdogs, no unders
   for now, Serie A overs must clear the bar with the projection 0.3 cards lower: user's decision, 23 Nov 2026). It reads only; the user decides and places.
 - Rule audit (from 3 Dec 2026): `python review/rule_audit.py` scores every screenshotted Sky Bet over by the rule that
-  turned it away (tail, heavy underdog, Serie A caution, edge above 20%, near misses at +5-8%, and from 6 Dec the
+  turned it away (tail, heavy underdog, Serie A caution, edge above 20%, near misses at +3-5% (+5-8% while the bar was +8%), and from 6 Dec the
   unders the model would back at +5%) against the result,
   with the bets the rules allowed for comparison; the Saturday price sheet appends it. Judge a rule on 30+ matches.
   `python review/conservatism_audit.py` (13 Dec): model against Sky Bet's margin-free price, profit by model value,

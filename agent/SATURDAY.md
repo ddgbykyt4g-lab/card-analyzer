@@ -56,9 +56,16 @@ There is no live odds feed yet, so value is expressed as **the minimum price wor
   (+8% until 13 Dec 2026), `(1.05 - p_push) / p`; unders +5%, `(1.05 - p_push) / p` (the dashboard rule; the model runs 1–3 points
   optimistic on overs). `p_push` is the sheet's push probability, 0 on half lines; for whole-number match lines
   start from the sheet's push-aware `min_over`/`min_under` (+5%), which is now the overs bar too.
-- Shortlist at most 8 selections where the research gives a concrete reason to back that side, the adjusted
-  probability is at least 40% (see Tail bets below), and the minimum odds are realistic for that market. Flag correlated selections
-  (same match, or same team across markets). If nothing qualifies, the shortlist is "No bet".
+- Shortlist widely (13 Dec 2026, user's decision: the binding limit on bets was how few lines got priced, not the
+  rules). Up to 15 selections, one per match (its best line by the rules below), from every match today where Sky
+  Bet has card markets (not Greece; Belgium only if Sky Bet lists it), the adjusted probability at least 40% (see
+  Tail bets below) and the minimum odds realistic for that market. The model's projection is reason enough: research
+  adjusts the probability or drops a line on specific evidence, but finding no news is not a reason to drop one.
+  Rank by how far the model's projection for that market sits above the league's usual card count. Flag correlated
+  selections (same match, or same team across markets). If nothing qualifies, the shortlist is "No bet".
+- **Screenshot list:** for every shortlisted match, ask for Sky Bet's Total tab and the tab of the team the model
+  makes the card side, both columns. `check_prices.py` decides the bet from those; the shortlist only says what to
+  price.
 - Provisional matches (no referee) are allowed but must be labelled.
 - Cautions (from losing bets, 18 Oct 2026; see `agent/POST_FREEZE.md`). Apply them when choosing and say so in
   the reason column:
