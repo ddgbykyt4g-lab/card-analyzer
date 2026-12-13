@@ -40,7 +40,7 @@ from glm_model import each_team_over  # noqa: E402
 from log_prices import parse_file  # noqa: E402
 
 UK = ZoneInfo("Europe/London")
-# Overs bar lowered from +8% to +5% on 13 Dec 2026 (user's decision, a trial judged at 30 matches):
+# Overs bar lowered from +8% to +5% on 13 Dec 2026 (user's decision; the standing rule, not a trial):
 # review/conservatism_audit.py found the lines at +5-8% the most profitable group (11 of 15 won) and no extra
 # profit above +8%, where Sky Bet's ~8% margin means the model's "value" is mostly its own error.
 OVER_EV, UNDER_EV = 0.05, 0.05

@@ -53,7 +53,7 @@ the specific evidence. No evidence → no adjustment. Don't invent precision.
 There is no live odds feed yet, so value is expressed as **the minimum price worth taking**.
 - Consider match totals (`lines`) and team lines (`team_lines`) from `/tmp/sheet.json`.
 - For a candidate, take the adjusted probability `p` and compute minimum odds: overs need +5% EV
-  (+8% until 13 Dec 2026: trial, judged at 30 matches), `(1.05 - p_push) / p`; unders +5%, `(1.05 - p_push) / p` (the dashboard rule; the model runs 1–3 points
+  (+8% until 13 Dec 2026), `(1.05 - p_push) / p`; unders +5%, `(1.05 - p_push) / p` (the dashboard rule; the model runs 1–3 points
   optimistic on overs). `p_push` is the sheet's push probability, 0 on half lines; for whole-number match lines
   start from the sheet's push-aware `min_over`/`min_under` (+5%), which is now the overs bar too.
 - Shortlist at most 8 selections where the research gives a concrete reason to back that side, the adjusted
