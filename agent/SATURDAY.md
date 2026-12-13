@@ -52,10 +52,10 @@ the specific evidence. No evidence → no adjustment. Don't invent precision.
 ## 5. Build the shortlist
 There is no live odds feed yet, so value is expressed as **the minimum price worth taking**.
 - Consider match totals (`lines`) and team lines (`team_lines`) from `/tmp/sheet.json`.
-- For a candidate, take the adjusted probability `p` and compute minimum odds: overs need +8% EV,
-  `(1.08 - p_push) / p`; unders +5%, `(1.05 - p_push) / p` (the dashboard rule; the model runs 1–3 points
+- For a candidate, take the adjusted probability `p` and compute minimum odds: overs need +5% EV
+  (+8% until 13 Dec 2026: trial, judged at 30 matches), `(1.05 - p_push) / p`; unders +5%, `(1.05 - p_push) / p` (the dashboard rule; the model runs 1–3 points
   optimistic on overs). `p_push` is the sheet's push probability, 0 on half lines; for whole-number match lines
-  start from the sheet's push-aware `min_over`/`min_under` (+5%) and scale overs up to +8%.
+  start from the sheet's push-aware `min_over`/`min_under` (+5%), which is now the overs bar too.
 - Shortlist at most 8 selections where the research gives a concrete reason to back that side, the adjusted
   probability is at least 40% (see Tail bets below), and the minimum odds are realistic for that market. Flag correlated selections
   (same match, or same team across markets). If nothing qualifies, the shortlist is "No bet".
@@ -65,7 +65,7 @@ There is no live odds feed yet, so value is expressed as **the minimum price wor
   - **Heavy underdogs' card lines** (own win probability under about 20%): a blowout kills the fouling, so
     the model's underdog boost can overshoot. Prefer the match total or skip; never the long team lines.
   - **Serie A overs (23 Nov 2026)**: the model runs about 0.3 cards a match high in Serie A this season, so an
-    over there must still clear +8% with the projection 0.3 cards lower (team lines scaled in proportion).
+    over there must still clear +5% with the projection 0.3 cards lower (team lines scaled in proportion).
     `check_prices.py` applies it ("pass: Serie A caution"); use its verdict. Review at the end of the season.
   - **Team lines**: name the team's most-booked players and check they are expected to start. If they are
     likely benched or out, take 3 pts off the team-line probability or drop it.

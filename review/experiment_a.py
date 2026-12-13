@@ -294,7 +294,7 @@ def cmd_score(args) -> int:
     else:
         print(f"  no closing prices yet: screenshot the line you bet in the {CLOSE_MIN} minutes before kickoff")
     print("\n3. Paper bets on every priced line, 1 unit each")
-    paper(lines, "verdict", "current rule (model value +8%)", rng)
+    paper(lines, "verdict", "current rule (model value +5%; +8% before 13 Dec)", rng)
     paper(lines, "blend_verdict", "blend rule (blended value +2%)", rng)
     print("\n4. Where the experiment stands")
     n = primary["matches"] if primary else 0

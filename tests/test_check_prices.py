@@ -25,18 +25,24 @@ def test_match_total_takes_the_shortest_line_that_clears_the_bar():
     """Leeds v Tottenham, 7 Nov 2026 (Sky Bet 09:45)."""
     out = verdicts(rows((3.5, 0.79, 4 / 3, 2.9), (4.5, 0.63, 11 / 6, 11 / 6), (5.5, 0.46, 2.8, 15 / 11),
                         (6.5, 0.30, 5.0, 1.125)))
-    assert verdict(out, 3.5) == "no"                       # +5%: short of +8%
-    assert verdict(out, 4.5) == "BET"
-    assert verdict(out, 5.5).startswith("longer line")     # same view, more variance
+    assert verdict(out, 3.5) == "BET"                      # +5.3%: clears the +5% bar (13 Dec 2026)
+    assert verdict(out, 4.5).startswith("longer line")     # same view, more variance
+    assert verdict(out, 5.5).startswith("longer line")
     assert verdict(out, 6.5).startswith("pass: tail bet")
     bet = next(r for r in out if r["line"] == 4.5)
     assert bet["value_over"] == pytest.approx(0.155)
-    assert bet["min_over"] == pytest.approx(1.08 / 0.63)
+    assert bet["min_over"] == pytest.approx(1.05 / 0.63)
+
+
+def test_overs_bar_is_five_percent():
+    """13 Dec 2026: overs need +5%, not +8%. +4% is still short; Bournemouth 2+ at 2/7 (82%) is +5.4%."""
+    assert verdict(verdicts(rows((1.5, 0.82, 9 / 7, 16 / 5))), 1.5) == "BET"
+    assert verdict(verdicts(rows((3.5, 0.52, 2.0, None))), 3.5) == "no"
 
 
 def test_value_only_in_the_tail_is_no_bet():
-    """Brest v Lyon, 8 Nov 2026: 4+ break-even, 5+ +6%, 6+ +11% at 28%."""
-    out = verdicts(rows((3.5, 0.64, 11 / 7, None), (4.5, 0.44, 2.375, None), (5.5, 0.28, 4.0, None)))
+    """Brest v Lyon, 8 Nov 2026: 4+ break-even, 5+ +4%, 6+ +11% at 28%."""
+    out = verdicts(rows((3.5, 0.64, 11 / 7, None), (4.5, 0.44, 2.36, None), (5.5, 0.28, 4.0, None)))
     assert [r["verdict"] for r in out] == ["no", "no", "pass: tail bet (model under 40%)"]
 
 
@@ -63,7 +69,7 @@ def test_unders_are_shown_but_never_the_bet():
 def test_whole_line_counts_the_push():
     out = verdicts([dict(line=4.0, p_over=0.45, p_push=0.20, over=2.0, under=None)])
     assert out[0]["value_over"] == pytest.approx(0.45 * 2.0 + 0.20 - 1)
-    assert out[0]["min_over"] == pytest.approx((1.08 - 0.20) / 0.45)
+    assert out[0]["min_over"] == pytest.approx((1.05 - 0.20) / 0.45)
     assert verdicts([dict(line=4.5, p_over=0.5, p_push=0.0, over=None, under=None)])[0]["verdict"] == "no over price"
 
 
@@ -126,11 +132,11 @@ def test_blend_is_halfway_on_the_logit_scale():
 
 
 def test_blend_rule_sits_beside_the_current_rule_without_changing_it():
-    """Leeds v Tottenham passes both; Espanyol 3+ at 19/20 passes the current rule only."""
+    """Leeds v Tottenham passes both (current rule at 3.5 under the +5% bar, blend at 4.5); Espanyol 3+ at 19/20 passes the current rule only."""
     leeds = verdicts(rows((3.5, 0.79, 4 / 3, 2.9), (4.5, 0.63, 11 / 6, 11 / 6), (5.5, 0.46, 2.8, 15 / 11),
                           (6.5, 0.30, 5.0, 1.125)))
     assert [(r["verdict"].split(":")[0], r["blend_verdict"]) for r in leeds] == [
-        ("no", "no"), ("BET", "BET"), ("longer line", "longer line"), ("pass", "pass: tail")]
+        ("BET", "no"), ("longer line", "BET"), ("longer line", "longer line"), ("pass", "pass: tail")]  # +5% bar
     bet = next(r for r in leeds if r["line"] == 4.5)
     assert (round(bet["market"], 2), round(bet["blend"], 3), round(bet["value_blend"], 3)) == (0.50, 0.566, 0.038)
     espanyol = verdicts(rows((1.5, 0.79, 11 / 9, 3.7), (2.5, 0.57, 1.95, 19 / 11), (3.5, 0.34, 3.7, 11 / 9)), team_line=True)

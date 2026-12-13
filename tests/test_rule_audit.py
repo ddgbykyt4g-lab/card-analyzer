@@ -18,18 +18,19 @@ def test_groups_follow_the_rules_in_order():
     assert group(line(0.58, 1.90, side="away", ln=2.5, underdog=True)) == "underdog"
     assert group(line(0.58, 1.90, side="away", ln=1.5, underdog=True)) == "bet"     # 2+ is allowed
     assert group(line(0.55, 2.30, side="home", ln=2.5, mu=2.8)) == "big_edge"        # +26% on 3+
-    assert group(line(0.57, 1.88)) == "near_miss"                                    # +7%
+    assert group(line(0.57, 1.88)) == "bet"                                          # +7%: clears +5%
+    assert group(line(0.55, 1.89)) == "near_miss"                                    # +4%
     assert group(line(0.50, 1.90)) is None                                           # -5%
     # Serie A: +10% on the raw model, below the bar with the projection 0.3 lower
     assert group(line(0.55, 2.00, league="SERIEA", mu=3.6)) == "serie_a"
 
 
 def test_audit_counts_wins_and_flat_profit():
-    rows = [line(0.57, 1.88, y=1.0, match_id=1), line(0.57, 1.88, y=0.0, match_id=2),
+    rows = [line(0.55, 1.89, y=1.0, match_id=1), line(0.55, 1.89, y=0.0, match_id=2),
             line(0.50, 1.90, y=1.0, match_id=3)]                                     # the last is in no group
     a = audit(rows, __import__("numpy").random.default_rng(1))["near_miss"]
     assert a["n"] == 2 and a["matches"] == 2 and a["wins"] == 1
-    assert abs(a["profit"] - (0.88 - 1) / 2) < 1e-9
+    assert abs(a["profit"] - (0.89 - 1) / 2) < 1e-9
 
 
 def test_unders_scored_on_their_own_side():

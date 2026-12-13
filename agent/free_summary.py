@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Phone-alert text for the free (no-Claude) Saturday run: today's matches from price_sheet --json.
 
-Overs use an 8% EV bar (the model leans slightly towards overs); unders aren't listed (not backed while the
+Overs use a 5% EV bar (8% until 13 Dec 2026) (the model leans slightly towards overs); unders aren't listed (not backed while the
 model runs low). Serie A matches are flagged: their overs must clear the bar with the projection 0.3 cards lower
 (check_prices.py applies it). DAY is the date the run is for: a Friday-night run lists Saturday's matches.
 Usage: python agent/free_summary.py /tmp/sheet.json [settle report file] [--day YYYY-MM-DD]
@@ -12,7 +12,7 @@ from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
 UK = ZoneInfo("Europe/London")
-OVER_EV = 0.08
+OVER_EV = 0.05  # +8% until 13 Dec 2026 (agent/check_prices.py)
 MAIN_LINES = (3.5, 4.5)
 
 

@@ -63,7 +63,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   03:17, 05:17 UTC; GitHub started scheduled runs 6-8 hours late in Nov 2026). A `due` job outside the `cards-db`
   group skips attempts once `data/last_run/saturday` holds that Saturday's date; a Friday run is for the next day:
   collector, settle, price sheet saved to `reports/<date>-prices.md`, push, then a phone alert built by
-  `agent/free_summary.py` (overs at +8% EV). No team-news research. Needs the `NTFY_TOPIC` repo secret;
+  `agent/free_summary.py` (overs at +5% EV). No team-news research. Needs the `NTFY_TOPIC` repo secret;
   run it by hand from the Actions tab (`workflow_dispatch`). It also writes the phone dashboard
   `reports/latest.md` (`agent/dashboard.py`).
 - `.github/workflows/log-bet.yml`: logs a bet from the GitHub app (inputs: bet, placed, adjusted_p,
@@ -150,7 +150,8 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   - past bets: add `--placed "YYYY-MM-DD HH:MM"` (UK time); also `--adjusted-p 0.45 --reason "..."`.
   Bets that `value_finder.py` logs itself stay paper bets with stake 0.
 - Real money (user's decision, 11 Nov 2026): £10 flat per bet, following the current-rule verdict of
-  `check_prices.py` (model value +8%); the blend rule is scored as paper bets for experiment A. Revisit if the
+  `check_prices.py` (model value +5% from 13 Dec 2026, +8% before; user's decision, a trial judged at 30
+  matches after `review/conservatism_audit.py`); the blend rule is scored as paper bets for experiment A. Revisit if the
   experiment passes or fails.
 - Sky Bet card markets (total, home, away, each team) settle with `settlement_rules` yellow 1, second
   yellow 1, straight red 1, no staff cards (two yellows = 2, yellow then straight red = 2). Pricing refits
@@ -158,12 +159,14 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
 - Track record: `python settle.py --db cards.db --report` (user's bets vs model view vs paper bets).
 - Checking logged prices: `python agent/check_prices.py --db cards.db data/prices/<file>` prints value, the
   minimum odds and a verdict per line for matches not yet kicked off, applying the shortlist rules of
-  `agent/SATURDAY.md` step 5 (overs +8%, no tail bets under 40%, long team lines, heavy underdogs, no unders
-  for now, Serie A overs must clear +8% with the projection 0.3 cards lower: user's decision, 23 Nov 2026). It reads only; the user decides and places.
+  `agent/SATURDAY.md` step 5 (overs +5%, no tail bets under 40%, long team lines, heavy underdogs, no unders
+  for now, Serie A overs must clear the bar with the projection 0.3 cards lower: user's decision, 23 Nov 2026). It reads only; the user decides and places.
 - Rule audit (from 3 Dec 2026): `python review/rule_audit.py` scores every screenshotted Sky Bet over by the rule that
   turned it away (tail, heavy underdog, Serie A caution, edge above 20%, near misses at +5-8%, and from 6 Dec the
   unders the model would back at +5%) against the result,
   with the bets the rules allowed for comparison; the Saturday price sheet appends it. Judge a rule on 30+ matches.
+  `python review/conservatism_audit.py` (13 Dec): model against Sky Bet's margin-free price, profit by model value,
+  and a sweep of the bar and each rule.
 - Experiment A (from 2026-11-10, plan and pass marks in `review/EXPERIMENT_A.md`; background in `REVIEW.md`):
   Experiment A covers the six original leagues only (`experiment_a.LEAGUES`): Greece and Belgium never enter it.
   `check_prices.py` also prints the model blended 50/50 with Sky Bet's de-vigged price and a second "blend

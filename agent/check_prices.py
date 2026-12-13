@@ -6,7 +6,7 @@ Reads the price file agent/log_prices.py loads (data/prices/<YYYY-MM>.txt) and, 
 hasn't kicked off, prices the latest block of each market. It only reads: nothing is logged or placed.
 
 Rules (the overs bar and the cautions in SATURDAY.md step 5):
-  overs need +8% value, unders +5%;
+  overs need +5% value (+8% until 13 Dec 2026, see OVER_EV), unders +5%;
   an over the model gives under 40% is a tail bet: pass (the model is least reliable there);
   on a team line of 3+ cards, an edge above +20% is a warning, not a bet: take the shorter line or skip;
   a heavy underdog (under 20% to win) gets 2+ at most;
@@ -40,7 +40,10 @@ from glm_model import each_team_over  # noqa: E402
 from log_prices import parse_file  # noqa: E402
 
 UK = ZoneInfo("Europe/London")
-OVER_EV, UNDER_EV = 0.08, 0.05
+# Overs bar lowered from +8% to +5% on 13 Dec 2026 (user's decision, a trial judged at 30 matches):
+# review/conservatism_audit.py found the lines at +5-8% the most profitable group (11 of 15 won) and no extra
+# profit above +8%, where Sky Bet's ~8% margin means the model's "value" is mostly its own error.
+OVER_EV, UNDER_EV = 0.05, 0.05
 TAIL_P = 0.40          # an over the model rates below this is a tail bet
 LONG_TEAM_LINE = 2.5   # "3 or more" and longer
 BIG_EDGE = 0.20

@@ -57,6 +57,9 @@ shows the current rule and the blend rule side by side.
 bet. The blend rule's picks are scored as paper bets (`experiment_a.py score`, section 3), so the two rules are still
 compared; closing-line value (the pass mark) comes from the real bets, so it measures the current rule's picks.
 
+**Changed 13 December 2026 (user's decision):** the current rule's overs bar is +5% instead of +8%
+(`review/conservatism_audit.py`). The blend rule, its constants, the start date and the benchmark rule are unchanged.
+
 ## Amendment, 11 November 2026 (before any benchmark match was scored)
 
 The pass mark's closing-line value was to be measured against Betfair Exchange's closing price. The Betfair logger

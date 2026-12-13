@@ -57,7 +57,7 @@ flagged when the bookmaker's price is longer than the model's fair price by a se
 | Team lines | Each team's count priced as an independent Poisson. | `price_sheet.py` |
 | Training and validation | Refit on every match before the prediction date. Backtest is walk-forward: refit each week on earlier matches only. Half-life and penalties were tuned on 2022-24; 2024-27 is reported as out-of-sample. | `glm_model.py` `walk_forward` |
 | Live record | Every projection is written to a log before kickoff and scored afterwards. | `data/projections.csv`, `agent/score_projections.py` |
-| Bet decision | Minimum acceptable odds: overs need +8% expected value, unders +5%; plus cautions (no tail bets under 40%, long team lines, heavy underdogs, no unders for now). You decide and place. | `agent/SATURDAY.md`, `agent/check_prices.py` |
+| Bet decision | Minimum acceptable odds: overs need +5% expected value (+8% until 13 Dec 2026), unders +5%; plus cautions (no tail bets under 40%, long team lines, heavy underdogs, no unders for now). You decide and place. | `agent/SATURDAY.md`, `agent/check_prices.py` |
 | Staking | Flat £10 by hand. A Kelly fraction is computed in `value_finder.py` but nothing uses it. | `value_finder.py` |
 | Betting backtest | **There isn't one.** The backtests score probabilities against results. No historical card odds exist in the repo, so no historical profit can be simulated. | — |
 

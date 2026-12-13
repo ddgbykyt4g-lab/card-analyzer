@@ -2,7 +2,7 @@
 """Phone dashboard: writes a Markdown page (reports/latest.md) that the GitHub app renders.
 
 Today's and tomorrow's matches from price_sheet --json with the lowest odds worth taking (overs at
-+8% EV, unders at the sheet's +5%), plus your pending bets and track record from cards.db.
++5% EV, unders at the sheet's +5%), plus your pending bets and track record from cards.db.
 Usage: python agent/dashboard.py /tmp/sheet.json [cards.db] [health.txt] > reports/latest.md
 """
 import json
@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 UK = ZoneInfo("Europe/London")
 ISO = "%Y-%m-%dT%H:%M:%SZ"
-OVER_EV = 0.08
+OVER_EV = 0.05  # +8% until 13 Dec 2026 (agent/check_prices.py)
 LINES = (2.5, 3.5, 4.5, 5.5)
 TEAM_LINES = (0.5, 1.5, 2.5)
 REPO = "https://github.com/ddgbykyt4g-lab/card-analyzer"

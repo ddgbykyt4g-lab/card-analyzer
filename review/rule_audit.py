@@ -9,12 +9,13 @@ this keeps the record of the lines each rule turns away, to judge the rules on 3
 
 Each priced over (half lines; latest pre-kickoff screenshot of the line, the model's projection logged before
 that screenshot, as experiment A scores them) goes into the first group that fits, in check_prices.py's order:
-  bet             value +8% or more and no rule against it (what the current rule would back)
-  tail            value +8% or more, model under 40%                         (rule: tail bets)
-  underdog        value +8%, team line 3+ for a team under 20% to win          (rule: heavy underdogs, 2+ only)
-  serie_a         value +8%, but not with the Serie A projection 0.3 lower     (rule: Serie A caution)
+  bet             value at the bar (+5% from 13 Dec 2026, +8% before) or more and no rule against it (what the current rule would back)
+  tail            value at the bar or more, model under 40%                         (rule: tail bets)
+  underdog        value at the bar, team line 3+ for a team under 20% to win          (rule: heavy underdogs, 2+ only)
+  serie_a         value at the bar, but not with the Serie A projection 0.3 lower     (rule: Serie A caution)
   big_edge        value above +20% on a team line of 3+                        (warning: edge too big)
-  near_miss       value +5% to +8%, model 40% or more                          (just short of the bar)
+  near_miss       value +3% to the bar, model 40% or more                       (just short of the bar;
+                  +5% to +8% before the bar moved on 13 Dec 2026)
   under           the under side, value +5% or more and model 40% or more    (rule: no unders while the model runs
                   low; added 6 Dec 2026 after Getafe v Valencia, where Sky Bet was a card above the model and the
                   under 5.5 won). Scored separately: a line can be both a blocked over and a backed under
@@ -36,7 +37,7 @@ from wf import ROOT, pois_over  # noqa: E402
 
 from check_prices import BIG_EDGE, LONG_TEAM_LINE, OVER_EV, SHADE_LEAGUES, TAIL_P  # noqa: E402
 
-NEAR = 0.05
+NEAR = 0.03   # near misses start here (0.05 while the bar was +8%)
 UNDER_EV = 0.05
 GROUPS = ("bet", "tail", "underdog", "serie_a", "big_edge", "near_miss")
 ALL_LEAGUES = ("EPL", "LALIGA", "SERIEA", "BUNDES", "LIGUE1", "SPL", "GREEK", "BELG")

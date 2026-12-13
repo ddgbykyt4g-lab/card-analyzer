@@ -26,7 +26,7 @@ def test_friday_night_run_lists_saturdays_matches(tmp_path):
     out = run(str(sheet(tmp_path)), "--day", "2026-11-28")
     assert "2 matches Saturday 28 Nov" in out
     assert "Everton v Liverpool" in out and "Friday v Night" not in out
-    assert "o3.5>=1.80" in out and "u3.5" not in out          # no unders: they aren't backed
+    assert "o3.5>=1.75" in out and "u3.5" not in out          # no unders: they aren't backed
     assert "Milan v Inter (4.2) SERIE-A-CAUTION" in out
 
 
