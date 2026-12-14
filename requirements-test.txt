@@ -1,0 +1,5 @@
+# What the test and lint gate needs (CI and scripts/check.sh). No Playwright: only the collector's run() uses it.
+-c requirements.txt
+numpy
+pytest==9.2.0
+ruff==0.17.7

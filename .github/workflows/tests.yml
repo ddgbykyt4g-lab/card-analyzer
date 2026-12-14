@@ -1,12 +1,13 @@
-# Unit tests for the logic that touches money: bet parsing, odds/push maths, settlement, void rules.
+# Lint gate (ruff.toml) and unit tests for the logic that touches money: bet parsing, odds/push maths, settlement,
+# void rules. Installs requirements-test.txt only: no Playwright or Chromium, which only the collector's run() needs.
 name: Tests
 
 on:
   push:
-    paths: ["**.py", "card_value_schema.sql", "requirements.txt", ".github/workflows/tests.yml"]
+    paths: ["**.py", "card_value_schema.sql", "requirements*.txt", "ruff.toml", "pytest.ini", ".github/workflows/tests.yml"]
   # a pull request is checked on its whole diff, so one whose last commit only touches docs still gets a run
   pull_request:
-    paths: ["**.py", "card_value_schema.sql", "requirements.txt", ".github/workflows/tests.yml"]
+    paths: ["**.py", "card_value_schema.sql", "requirements*.txt", "ruff.toml", "pytest.ini", ".github/workflows/tests.yml"]
   workflow_dispatch:
 
 permissions:
@@ -14,13 +15,15 @@ permissions:
 
 jobs:
   pytest:
-    runs-on: ubuntu-24.04  # Playwright 1.56 has no Chromium build for 26.04 (ubuntu-latest since Oct 2026)
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -q -r requirements.txt pytest
-      - run: python -m pytest -q tests
+          cache-dependency-path: requirements*.txt
+      - run: pip install -q -r requirements-test.txt
+      - run: python -m ruff check --output-format github .
+      - run: python -m pytest tests

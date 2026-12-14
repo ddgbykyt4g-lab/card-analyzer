@@ -23,7 +23,7 @@ import argparse
 import math
 import sqlite3
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 import numpy as np
 

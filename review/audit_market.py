@@ -364,4 +364,4 @@ if seq:
                 g.append(t * math.log(1 + s * (c["odds"] - 1)) + (1 - t) * math.log(1 - s))
             cells.append(f"{100 * np.mean(g):+6.2f}")
         print(f"     {name:48} " + "  ".join(cells))
-print(f"\n  Kelly fractions the model implied on the real bets: " + ", ".join(f"{kelly(b['p'], b['o']):.0%}" for b in bets))
+print("\n  Kelly fractions the model implied on the real bets: " + ", ".join(f"{kelly(b['p'], b['o']):.0%}" for b in bets))

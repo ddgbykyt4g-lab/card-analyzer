@@ -24,7 +24,6 @@ the flat profit a line at 1 unit, with a 95% interval resampled by match (lines 
 Read-only. Several lines of one match can land in a group, so the match count is the real sample size.
 """
 import argparse
-import math
 import os
 import sqlite3
 import sys

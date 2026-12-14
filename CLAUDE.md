@@ -100,9 +100,11 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   corrected by a one-off `collect_cards.py --history 5 --resplit`; the normal collector keeps rows it has split.
 
 ## Tests
-- `python -m pytest -q tests` (bet parsing, odds/push maths, settlement, void rules, the two card sources,
-  price-check verdicts); runs on GitHub on
-  every push that touches Python. Add a test with any change to parsing, pricing or settlement.
+- `scripts/check.sh` (about 2 s): `ruff check .` (syntax errors and pyflakes, `ruff.toml`) then `pytest tests` (bet parsing,
+  odds/push maths, settlement, void rules, the two card sources, price-check verdicts). Same gates as the GitHub
+  workflow `tests.yml`, which runs on every push that touches Python. Add a test with any change to parsing, pricing or
+  settlement. Needs only `requirements-test.txt` (no Playwright: `collect_cards.py` imports it inside `run()`, and
+  `tests/test_repo_health.py` keeps it that way). `pytest.ini` turns an unclosed file into an error.
 
 ## Model
 - **Model freeze lifted 22 Nov 2026** (it ran from 2026-10-06): glm-v4 judged on 283 scored matches, live

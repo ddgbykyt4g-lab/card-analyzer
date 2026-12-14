@@ -1,7 +1,6 @@
 """Audit items 1-4: look-ahead, validation, model specification, calibration. Read-only.
 Usage: python review/audit_model.py cards.db [data/projections.csv]   -> prints a report, saves charts in review/out/
 """
-import csv
 import math
 import sqlite3
 import sys
@@ -259,7 +258,7 @@ for ax, (title, getp, ys) in zip(axes, (
         ax.spines[s].set_color(GRID)
 fig.tight_layout()
 fig.savefig(f"{OUT}/reliability.png", facecolor=SURF)
-print(f"  chart: review/out/reliability.png (points = equal-count bins, bars = 95% interval, dashed = perfect)")
+print("  chart: review/out/reliability.png (points = equal-count bins, bars = 95% interval, dashed = perfect)")
 m = metrics(oos)
 print(f"  backtest 2024-27: log-loss {m['ll']:+.4f}, Brier {m['brier']:.4f}, RMSE {m['rmse']:.3f}")
 ys = np.array([t for _, t in live_rows])
