@@ -236,7 +236,12 @@ def main() -> int:
     upcoming = {fx["match_id"]: fx for fx in fixtures(db.con, now, args.days)}
     projector = Projector(db.con, Config(ref_fallback_league_avg=True), now)
     latest: dict[tuple, dict] = {}
-    for block in parse_file(open(args.file).read()):
+    with open(args.file) as f:
+        errors: list[str] = []
+        blocks = parse_file(f.read(), errors)
+    for e in errors:
+        print(f"WARNING {args.file} {e} (block skipped)", file=sys.stderr)
+    for block in blocks:
         try:
             fx = find_match(db, dict(home=block["home"], away=block["away"]), block["when"], args.days, block["when"])
         except SystemExit:

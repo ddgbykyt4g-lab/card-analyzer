@@ -32,31 +32,65 @@ HEADER = re.compile(r"^@\s*(?P<when>\d{4}-\d\d-\d\d \d\d:\d\d)\s*\|\s*(?P<home>.
 
 
 def parse_price(text: str) -> float | None:
-    return None if text.strip() in ("-", "") else parse_odds(text.strip())
+    if text.strip() in ("-", ""):
+        return None
+    odds = parse_odds(text.strip())
+    if not odds > 1:  # also catches nan: decimal odds of 1 or less can't be a price
+        raise ValueError(f"odds {text.strip()!r} aren't a price: decimal odds must exceed 1")
+    return odds
 
 
 def parse_row(text: str) -> tuple[float, float | None, float | None]:
     """'3.5 1/8 4/1' -> (3.5, 1.125, 5.0); '4+ 2/5' -> (3.5, 1.4, None)."""
     parts = text.split()
+    if len(parts) > (2 if parts[0].endswith("+") else 3):
+        raise ValueError(f"{len(parts)} fields: a row is a line then the over (and under) price")
     if parts[0].endswith("+"):
         return int(parts[0][:-1]) - 0.5, parse_price(parts[1]), None
     return float(parts[0]), parse_price(parts[1]), parse_price(parts[2]) if len(parts) > 2 else None
 
 
-def parse_file(text: str) -> list[dict]:
-    blocks, cur = [], None
-    for raw in text.splitlines():
+def parse_file(text: str, errors: list[str] | None = None) -> list[dict]:
+    """The file's blocks. A line that can't be read raises SystemExit naming it, unless `errors` is given: then the
+    problem is appended there and only that block is dropped, so one typo doesn't stop the rest of the month loading.
+    A mistyped header drops the rows under it too: they must never land on the block above."""
+    blocks, cur, bad = [], None, False
+
+    def fail(n: int, raw: str, why: str) -> None:
+        msg = f"line {n}: {why}: {raw.strip()!r}"
+        if errors is None:
+            raise SystemExit(msg)
+        errors.append(msg)
+
+    for n, raw in enumerate(text.splitlines(), 1):
         line = raw.split("#", 1)[0].strip()
         if not line:
             continue
         if m := HEADER.match(line):
-            when = datetime.strptime(m["when"], "%Y-%m-%d %H:%M").replace(tzinfo=UK).astimezone(timezone.utc)
+            try:
+                when = datetime.strptime(m["when"], "%Y-%m-%d %H:%M").replace(tzinfo=UK).astimezone(timezone.utc)
+            except ValueError as exc:
+                fail(n, raw, f"bad date ({exc})")
+                cur, bad = None, True
+                continue
             cur = dict(when=when, home=m["home"].strip(), away=m["away"].strip(), market=m["market"].lower(), rows=[])
             blocks.append(cur)
+            bad = False
+        elif line.startswith("@"):
+            fail(n, raw, "header not understood (expected '@ YYYY-MM-DD HH:MM | Home v Away | total|home|away|each')")
+            cur, bad = None, True
+        elif bad:
+            continue  # rows of a block already reported
         elif cur is None:
-            raise SystemExit(f"Price row before any '@ ...' header: {raw!r}")
+            fail(n, raw, "price row before any '@ ...' header")
+            bad = True
         else:
-            cur["rows"].append(parse_row(line))
+            try:
+                cur["rows"].append(parse_row(line))
+            except (ValueError, IndexError, ZeroDivisionError) as exc:
+                fail(n, raw, f"row not understood ({exc})")
+                blocks.remove(cur)
+                cur, bad = None, True
     return blocks
 
 
@@ -103,9 +137,14 @@ def main() -> int:
     args = ap.parse_args()
     db = DB(args.db, None)
     db.con.row_factory = sqlite3.Row
-    added = log_blocks(db, parse_file(open(args.file).read()), args.book)
+    with open(args.file) as f:
+        errors: list[str] = []
+        blocks = parse_file(f.read(), errors)
+    for e in errors:
+        print(f"ERROR {args.file} {e} (block not loaded)", file=sys.stderr)
+    added = log_blocks(db, blocks, args.book)
     print(f"{added} new price rows")
-    return 0
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
