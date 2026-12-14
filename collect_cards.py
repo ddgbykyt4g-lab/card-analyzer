@@ -33,13 +33,16 @@ import random
 import re
 import sqlite3
 import unicodedata
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlparse
+from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
-from playwright.async_api import BrowserContext, Page, Route, async_playwright
-from playwright_stealth import Stealth
+# Playwright is imported where the browser starts (run), so the agent tools, reviews and tests that only use this
+# module's parsing and database helpers don't need it installed. Annotations below are strings (future import).
+if TYPE_CHECKING:
+    from playwright.async_api import BrowserContext, Page, Route
 
 from settle import ESPN_CARDS, read_espn_cards, settle
 
@@ -1436,6 +1439,8 @@ async def run(args: argparse.Namespace) -> None:
     db = DB(args.db, args.init_schema)
     db.resplit = args.resplit
     seasons = [shift_season(args.season, -n) for n in range(args.history, -1, -1)]
+    from playwright.async_api import async_playwright
+    from playwright_stealth import Stealth
     async with Stealth().use_async(async_playwright()) as p:
         proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
         launch = dict(headless=not args.headed, proxy={"server": proxy} if proxy else None)
