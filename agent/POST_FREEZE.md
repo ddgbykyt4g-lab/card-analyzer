@@ -18,6 +18,14 @@ a confirmation read on fresh matches.
   in the sensitivity grid reaches the bar (best +0.0023). The walk-forward 2026-27 league biases are small
   (EPL +0.26, La Liga +0.12, Serie A -0.31); the live log's larger gaps (La Liga +0.58, EPL +0.53 on 50
   matches each, standard error about 0.28) are mostly noise.
+- **Test 4, early-season shrinkage as a season-boundary weight: FAIL** (14 Dec, `review/test4_season_boundary.py`,
+  fixed before running: matches from earlier seasons weighted B times, B = 2 as listed and B = 0.5 the opposite).
+  B = 2: +0.0021 a match on 2024-27 (CI +0.0009 to +0.0032), better in every season but half the +0.004 bar, and
+  the gain is not early-season (first 10 matches +0.0002, later +0.0030): it acts like a longer memory, not the
+  shrinkage the test was for. B = 0.5 (form counts more): -0.0025, worse every season; B = 0.25 -0.0048. Teams the
+  model held 0.5+ cards above their own season-to-date rate after 10+ games (800 team-matches, the Coventry and
+  Motherwell pattern of 13 Dec): actual 2.58 cards, model 2.56. The model is right there and season form is the
+  noise, so "the model is far above the team's form" is not a reason to drop a line.
 - **Test 3b, season-to-date league level: FAIL** (4 Dec, `review/test3b_season_level.py`, fixed before running:
   each league scaled by its actual/fitted cards on the current season's training matches, 60-match prior).
   -0.0026 a match on 2024-27 (CI -0.0039 to -0.0014): it makes projections worse, in every untuned season and at
