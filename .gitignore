@@ -4,3 +4,4 @@ __pycache__/
 *.db-wal
 *.db-shm
 card-analyzer.tar.gz
+review/out/lineups.csv
