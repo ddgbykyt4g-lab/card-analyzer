@@ -29,6 +29,11 @@ on:
 permissions:
   contents: write
 
+# bash -eo pipefail: a crash on the left of a pipe (python ... | tee) fails the step instead of passing unnoticed
+defaults:
+  run:
+    shell: bash
+
 jobs:
   queue:
     runs-on: ubuntu-24.04
@@ -78,7 +83,9 @@ jobs:
 
       - name: Anything queued?
         id: queue
-        run: echo "count=$(ls data/bet_queue/*.json 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
+        run: |
+          shopt -s nullglob; queued=(data/bet_queue/*.json)   # no ls | wc: ls fails on an empty queue under pipefail
+          echo "count=${#queued[@]}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         if: steps.queue.outputs.count != '0'

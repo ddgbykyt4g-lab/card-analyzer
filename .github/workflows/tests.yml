@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# bash -eo pipefail: a crash on the left of a pipe (python ... | tee) fails the step instead of passing unnoticed
+defaults:
+  run:
+    shell: bash
+
 jobs:
   pytest:
     runs-on: ubuntu-24.04

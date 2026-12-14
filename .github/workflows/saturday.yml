@@ -17,6 +17,11 @@ on:
 permissions:
   contents: write
 
+# bash -eo pipefail: a crash on the left of a pipe (python ... | tee) fails the step instead of passing unnoticed
+defaults:
+  run:
+    shell: bash
+
 jobs:
   # Outside the cards-db group, so a skipped attempt never queues there (a queued run there would replace a
   # waiting "Log a bet" run).
@@ -88,7 +93,10 @@ jobs:
       - name: Collect data and settle bets
         run: |
           # screenshot prices transcribed in a session: load them (re-running is harmless) for closing-line value
-          for f in data/prices/*.txt; do python agent/log_prices.py --db cards.db "$f" | tail -1; done
+          for f in data/prices/*.txt; do   # a bad line skips only its block; flag it, keep loading the rest
+            python agent/log_prices.py --db cards.db "$f" > /tmp/prices.txt || echo "::warning file=$f::lines in $f did not load (ERROR above)"
+            tail -1 /tmp/prices.txt
+          done
           python collect_cards.py --db cards.db --season ${{ steps.season.outputs.label }} --no-cups 2>&1 | tee /tmp/collect.log
           python settle.py --db cards.db --report | tee /tmp/settle.txt
 

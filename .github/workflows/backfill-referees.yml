@@ -13,6 +13,11 @@ concurrency:
   group: referee-backfill
   cancel-in-progress: false
 
+# bash -eo pipefail: a crash on the left of a pipe (python ... | tee) fails the step instead of passing unnoticed
+defaults:
+  run:
+    shell: bash
+
 jobs:
   backfill:
     runs-on: ubuntu-24.04  # Playwright 1.56 has no Chromium build for 26.04 (ubuntu-latest since Oct 2026)
