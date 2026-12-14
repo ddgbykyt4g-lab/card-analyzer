@@ -445,7 +445,7 @@ async def load_results(ctx: BrowserContext, db: DB, code: str, season: str) -> N
     sid = db.season_id(db.league_id(code), season, days[0], days[-1])
 
     with_cards = 0
-    for r, ko in zip(rows, kickoffs):
+    for r, ko in zip(rows, kickoffs, strict=True):
         home = db.team_id(r["HomeTeam"].strip(), cfg["country"])
         away = db.team_id(r["AwayTeam"].strip(), cfg["country"])
         hg, ag = _int(r, "FTHG"), _int(r, "FTAG")
@@ -1337,7 +1337,7 @@ async def backfill_laliga_referees(ctx: BrowserContext, db: DB, season: str) -> 
 EPO_BASE = "https://www.epo.gr"
 _GR_DIGRAPHS = [("ου", "ou"), ("αυ", "av"), ("ευ", "ev"), ("ηυ", "iv"), ("μπ", "mp"), ("ντ", "nt"), ("γκ", "gk"),
                 ("γγ", "ng"), ("θ", "th"), ("χ", "ch"), ("ψ", "ps"), ("ξ", "x")]
-_GR_LETTERS = dict(zip("αβγδεζηικλμνοπρσςτυφω", "avgdezi" "iklmnoprsstyfo"))
+_GR_LETTERS = dict(zip("αβγδεζηικλμνοπρσςτυφω", "avgdezi" "iklmnoprsstyfo", strict=True))
 
 
 def greek_to_latin(text: str) -> str:

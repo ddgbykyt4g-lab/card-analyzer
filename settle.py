@@ -73,7 +73,7 @@ def read_espn_cards(path: str | Path = ESPN_CARDS) -> dict[str, dict]:
 def bets(con: sqlite3.Connection, where: str, *args) -> list[dict]:
     cur = con.execute(BETS_SQL + where, args)
     cols = [c[0] for c in cur.description]
-    return [dict(zip(cols, r)) for r in cur.fetchall()]
+    return [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
 
 
 def rule_for(con: sqlite3.Connection, bookmaker_id: int, market_id: int, unit: str) -> tuple[Weights, bool]:

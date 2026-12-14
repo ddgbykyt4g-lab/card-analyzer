@@ -356,7 +356,7 @@ def walk_forward(con: sqlite3.Connection, seasons: list[str], cfg: GLMConfig, da
         train = np.where(d.finished & (d.day < start))[0]
         model.fit(train, start)
         mh, ma, sizes = model.predict(idx)
-        for i, h, a, size in zip(idx, mh, ma, sizes):
+        for i, h, a, size in zip(idx, mh, ma, sizes, strict=True):
             out[int(d.match_id[i])] = dict(mu=float(h + a), mu_home=float(h), mu_away=float(a), size=size,
                                            actual=float(d.y[2 * i] + d.y[2 * i + 1]),
                                            league=d.league[i], season=d.season[i])
