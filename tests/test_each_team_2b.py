@@ -98,10 +98,12 @@ def test_old_projection_log_gets_the_rho_column(tmp_path):
         w.writeheader()
         w.writerow({k: "x" for k in old})
     upgrade_header(str(path))
-    rows = list(csv.DictReader(open(path)))
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
     assert list(rows[0]) == FIELDS and rows[0]["rho"] == "" and rows[0]["pmf"] == "x"
     upgrade_header(str(path))  # already current: unchanged
-    assert list(csv.DictReader(open(path)))[0] == rows[0]
+    with open(path, newline="") as f:
+        assert list(csv.DictReader(f))[0] == rows[0]
 
 
 def test_confirmation_read_scores_each_team_on_rows_with_the_link(db, tmp_path):

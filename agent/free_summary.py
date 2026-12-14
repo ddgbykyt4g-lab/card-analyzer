@@ -23,7 +23,8 @@ def main() -> int:
         i = args.index("--day")
         day = date.fromisoformat(args[i + 1])
         del args[i:i + 2]
-    sheet = json.load(open(args[0]))
+    with open(args[0]) as f:
+        sheet = json.load(f)
     today = day or datetime.now(UK).date()
     out = []
     for m in sheet["matches"]:

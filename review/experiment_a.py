@@ -180,7 +180,10 @@ def latest_prices(snaps: list[dict]) -> dict[tuple, dict]:
 def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str, leagues=LEAGUES) -> list[dict]:
     """The latest pre-kickoff Sky Bet price of each match/market/line captured since `since`, settled, with
     the model probability logged before the price was captured. Outcomes prefer ESPN's count (CLAUDE.md)."""
-    espn = {r["espn_id"]: r for r in csv.DictReader(open(espn_path))} if os.path.exists(espn_path) else {}
+    espn = {}
+    if os.path.exists(espn_path):
+        with open(espn_path, newline="") as f:
+            espn = {r["espn_id"]: r for r in csv.DictReader(f)}
     actual = {}
     for mid, ext, h, a in con.execute("""SELECT m.match_id, m.external_id,
             (SELECT yellows + second_yellows + straight_reds FROM match_team_cards c WHERE c.match_id = m.match_id AND c.team_id = m.home_team_id),
@@ -193,7 +196,9 @@ def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str, le
             actual[mid] = dict(home=h, away=a, total=h + a)
     by_ext = {event_id(e): m for m, e in con.execute("SELECT match_id, external_id FROM matches") if e}
     logged = defaultdict(list)
-    for r in csv.DictReader(open(log)):
+    with open(log, newline="") as f:
+        log_rows = list(csv.DictReader(f))
+    for r in log_rows:
         mid = by_ext.get(event_id(r["external_id"]))
         if mid is not None and r["mu_home"]:
             logged[mid].append(r)

@@ -63,7 +63,9 @@ def apply(path: str, src: str) -> tuple[int, int]:
     """Write CSV rows into the copy, matched on league, season, teams and kickoff."""
     db = cc.DB(path, None)
     done = refs = 0
-    for r in csv.DictReader(open(src)):
+    with open(src, newline="") as f:
+        src_rows = list(csv.DictReader(f))
+    for r in src_rows:
         mid = db.one("""SELECT m.match_id FROM matches m JOIN seasons s USING (season_id)
                         JOIN leagues l USING (league_id)
                         JOIN teams h ON h.team_id = m.home_team_id JOIN teams a ON a.team_id = m.away_team_id

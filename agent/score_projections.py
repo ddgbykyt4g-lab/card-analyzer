@@ -47,7 +47,9 @@ def resolve_match(r: dict, kickoff: dict[int, str], by_ext: dict[str, int],
 def latest_before_kickoff(path: str, kickoff: dict[int, str], by_ext: dict[str, int],
                           teams: dict[int, tuple[str, str]] | None = None) -> dict[int, dict]:
     best: dict[int, dict] = {}
-    for r in csv.DictReader(open(path)):
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
         mid = resolve_match(r, kickoff, by_ext, teams)
         ko = kickoff.get(mid)
         if ko is None or r["logged_at"] >= ko:

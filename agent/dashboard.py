@@ -99,7 +99,8 @@ def bets_section(db: str) -> list[str]:
 
 
 def main() -> int:
-    sheet = json.load(open(sys.argv[1]))
+    with open(sys.argv[1]) as f:
+        sheet = json.load(f)
     db = sys.argv[2] if len(sys.argv) > 2 else "cards.db"
     made = uk(sheet["generated_at"])
     book = sheet.get("book", "Sky Bet")
@@ -107,7 +108,10 @@ def main() -> int:
            f"Updated {made:%H:%M} UK · priced for {book} · overs need +{OVER_EV:.0%} EV, unders +5%. "
            "Team news not checked.", "",
            f"**[➕ Log a bet]({REPO}/actions/workflows/log-bet.yml)** (tap *Run workflow*)", ""]
-    health = open(sys.argv[3]).read().strip() if len(sys.argv) > 3 else "OK"
+    health = "OK"
+    if len(sys.argv) > 3:
+        with open(sys.argv[3]) as f:
+            health = f.read().strip()
     if health != "OK":
         out += ["> ⚠️ **Data problem: check before betting**", ">"] + [f"> - {l}" for l in health.splitlines()] + [""]
     days: dict = {}
