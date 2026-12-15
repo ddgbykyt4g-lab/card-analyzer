@@ -129,7 +129,8 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   league level (3b, 4 Dec), a season-boundary weight (4, 14 Dec: model above a team's season form is
   calibrated, 2.56 projected v 2.58 actual on 800 team-matches), a curved
   underdog term (1), team-level overdispersion (2), referee card-per-foul conversion x team fouls (5), match
-  stakes as features (6b; dead rubbers run low, a possible April caution). The derby flag (6a) is parked on the
+  stakes as features (6b; dead rubbers run low, a possible April caution). The starting XI's own card record from ESPN line-ups (7, 15 Dec: zero gain on
+  3,260 matches; team discipline already covers it). The derby flag (6a) is parked on the
   `test6-derby` branch: derbies are judged on the day.
 - `--model pcr`: the original three-way average of home team, away team and referee.
 - Backtests: `python glm_model.py --db cards.db --backtest` (GLM vs PCR, walk-forward) and

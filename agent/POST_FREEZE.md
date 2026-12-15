@@ -18,6 +18,14 @@ a confirmation read on fresh matches.
   in the sensitivity grid reaches the bar (best +0.0023). The walk-forward 2026-27 league biases are small
   (EPL +0.26, La Liga +0.12, Serie A -0.31); the live log's larger gaps (La Liga +0.58, EPL +0.53 on 50
   matches each, standard error about 0.28) are mostly noise.
+- **Test 7, player level (starting XI's card record): FAIL** (15 Dec, `review/test7_lineups.py`, fixed before
+  running: ESPN line-ups for La Liga, Serie A, Bundesliga and Ligue 1, 2023-27, 4,632 matches; EPL and SPL have
+  no past ESPN ids). Each team's XI rated by its starters' own recency-weighted cards (365-day half-life, 10-match
+  prior), own and opponent XI as log ratios to the league. -0.0000 a match on 3,260 untuned 2024-27 matches
+  (CI -0.0020 to +0.0020): 2024-25 +0.0004, 2025-26 -0.0008, 2026-27 +0.0008; La Liga -0.0015, Serie A +0.0033,
+  Bundesliga -0.0026, Ligue 1 +0.0003. The coefficients are real (own XI +0.16, opponent +0.15) but add nothing:
+  team discipline already carries who usually plays, and a changed XI moves the projection too little to matter.
+  No line-up check is needed before a bet.
 - **Test 4, early-season shrinkage as a season-boundary weight: FAIL** (14 Dec, `review/test4_season_boundary.py`,
   fixed before running: matches from earlier seasons weighted B times, B = 2 as listed and B = 0.5 the opposite).
   B = 2: +0.0021 a match on 2024-27 (CI +0.0009 to +0.0032), better in every season but half the +0.004 bar, and
