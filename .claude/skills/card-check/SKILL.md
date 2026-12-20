@@ -62,7 +62,8 @@ or running).
 
 ## 5. Last gate: argue against every survivor
 
-Before calling anything a bet, argue as hard as possible against it, with numbers:
+Before calling anything a bet, run the `argue-against` skill on it (`agent/argue_against.py` gives the
+numbers). In short, argue as hard as possible against it, with numbers:
 - how thin the edge is: the probability needed at the offered price against the model's;
 - the model's live calibration in that band (`data/projections.csv` against results in `cards.db`);
 - the market's margin-free probability;

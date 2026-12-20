@@ -60,6 +60,9 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
 
 - `/card-check` (`.claude/skills/card-check/SKILL.md`): the user's daily "which card bets, if any" prompt as a skill:
   price sheet, specialist research, screenshot check, then an argue-against gate before anything is called a bet.
+- `/argue-against` (`.claude/skills/argue-against/SKILL.md`, numbers from `agent/argue_against.py`, read-only): argues
+  as hard as possible against a selection (cushion over the bar, live calibration in that band, market gap, form,
+  referee) and gives bet or no bet. The user's rule: if it survives, bet it; if not, don't.
 
 ## Free Saturday run (GitHub Actions)
 - `.github/workflows/saturday.yml` runs once per weekend without Claude, first of four attempts (Fri 22:47, Sat 01:17,
