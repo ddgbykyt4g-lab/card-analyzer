@@ -58,6 +58,9 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   It then sends a phone alert with `agent/notify.sh` (ntfy.sh; private topic in the `NTFY_TOPIC`
   environment variable, never written to files).
 
+- `/card-check` (`.claude/skills/card-check/SKILL.md`): the user's daily "which card bets, if any" prompt as a skill:
+  price sheet, specialist research, screenshot check, then an argue-against gate before anything is called a bet.
+
 ## Free Saturday run (GitHub Actions)
 - `.github/workflows/saturday.yml` runs once per weekend without Claude, first of four attempts (Fri 22:47, Sat 01:17,
   03:17, 05:17 UTC; GitHub started scheduled runs 6-8 hours late in Nov 2026). A `due` job outside the `cards-db`
