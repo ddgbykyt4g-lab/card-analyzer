@@ -57,6 +57,11 @@ shows the current rule and the blend rule side by side.
 bet. The blend rule's picks are scored as paper bets (`experiment_a.py score`, section 3), so the two rules are still
 compared; closing-line value (the pass mark) comes from the real bets, so it measures the current rule's picks.
 
+**Changed 22 December 2026:** the model inside both rules is now `glm-v4.3` (single-team lines priced with each
+league's tighter card spread; match totals unchanged), and the current rule backs overs from 30% at half stake and
+cuts Serie A projections by 0.1 instead of 0.3. The blend rule keeps its weight, bar and 40% floor (`BLEND_TAIL_P`).
+Scoring uses the spread each projection was logged with, so matches before this date are scored as they were priced.
+
 **Changed 13 December 2026 (user's decision):** the current rule's overs bar is +5% instead of +8%
 (`review/conservatism_audit.py`). The blend rule, its constants, the start date and the benchmark rule are unchanged.
 

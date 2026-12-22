@@ -22,9 +22,10 @@ from value_finder import ISO, Config, Projector  # noqa: E402
 MAX_K = 20
 FIELDS = ["logged_at", "match_id", "external_id", "league", "kickoff_utc", "home", "away", "referee",
           "ref_matches", "has_prices", "model_version", "book", "w_yellow", "w_second_yellow", "w_straight_red",
-          "mu_home", "mu_away", "mu_total", "distribution", "pmf", "rho"]
+          "mu_home", "mu_away", "mu_total", "distribution", "pmf", "rho", "shape"]
 # rho: the league's home/away card link (post-freeze test 2b, logged in shadow from 22 Nov 2026), so each-team
 # lines can be scored later with the dependence model as well as the live independent one. Blank before then.
+# shape: the league's single-team card spread (test 8, glm-v4.3; 1 = Poisson). Blank before 22 Dec 2026: Poisson.
 
 
 def rows(con: sqlite3.Connection, now: datetime, days: float, book: str) -> list[dict]:
@@ -46,7 +47,8 @@ def rows(con: sqlite3.Connection, now: datetime, days: float, book: str) -> list
             w_yellow=w.yellow, w_second_yellow=w.second_yellow, w_straight_red=w.straight_red,
             mu_home=d.get("home_mu", ""), mu_away=d.get("away_mu", ""), mu_total=round(priced.rating, 3),
             distribution=d.get("distribution", ""),
-            pmf=" ".join(f"{priced.pmf(k):.5f}" for k in range(MAX_K + 1)), rho=d.get("rho", "")))
+            pmf=" ".join(f"{priced.pmf(k):.5f}" for k in range(MAX_K + 1)), rho=d.get("rho", ""),
+            shape=d.get("shape", "")))
     return out
 
 

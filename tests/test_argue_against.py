@@ -6,13 +6,13 @@ from conftest import ROOT, finish
 
 sys.path.insert(0, str(ROOT / "agent"))
 
-from argue_against import calibration, calibration_veto, find_match, main, needed_p, poisson_over, team_cards  # noqa: E402
+from argue_against import calibration, calibration_veto, find_match, main, needed_p, team_cards, team_over  # noqa: E402
 
 
-def test_needed_p_and_poisson_tail():
+def test_needed_p_and_team_tail():
     assert needed_p(2.25) == 1.05 / 2.25
     assert math.isclose(needed_p(2.0, bar=0.05, push=0.2), 0.85 / 2.0)
-    assert math.isclose(poisson_over(2.0, 2.5), 1 - math.exp(-2) * (1 + 2 + 2))
+    assert math.isclose(team_over(2.0, 2.5), 1 - math.exp(-2) * (1 + 2 + 2))
 
 
 def _row(mid, mu_h, mu_a, logged="2026-10-01T00:00:00Z", kickoff="2026-10-02T00:00:00Z"):
@@ -22,7 +22,7 @@ def _row(mid, mu_h, mu_a, logged="2026-10-01T00:00:00Z", kickoff="2026-10-02T00:
 
 
 def test_calibration_pools_both_teams_and_uses_last_projection_before_kickoff():
-    p = poisson_over(2.6, 2.5)
+    p = team_over(2.6, 2.5)
     rows = [_row(1, 9.0, 9.0), _row(1, 2.6, 2.6, logged="2026-10-01T12:00:00Z"),
             _row(1, 0.1, 0.1, logged="2026-10-03T00:00:00Z")]  # after kickoff: ignored
     cards = {(1, 1): 3, (1, 0): 1}

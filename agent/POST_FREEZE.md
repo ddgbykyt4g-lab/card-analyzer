@@ -12,6 +12,24 @@ a confirmation read on fresh matches.
 
 ## Results
 
+- **Test 8, one team's cards tighter than Poisson: PASS, live from 22 Dec 2026 as `glm-v4.3`**
+  (`review/test8_team_shape.py`, form fixed before running, after a calibration look at the same seasons prompted it).
+  Test 2 looked for extra spread; there is too little: squared residual over mean 0.79-0.94 in all six leagues.
+  Conway-Maxwell-Poisson, same mean, one nu a league fitted on earlier seasons only: +0.0076 a match on 4,814 matches
+  of 2024-27 (CI +0.0044 to +0.0107), 2024-25 +0.0059, 2025-26 +0.0095, 2026-27 +0.0068; Serie A, Ligue 1 and SPL
+  +0.015, EPL +0.004, La Liga +0.001, Bundesliga -0.001. Team 2+ 0.599 -> 0.610 (actual 0.611), 4+ 0.161 -> 0.152
+  (0.142). Live log to 21 Dec: +0.0059 on 562 matches (CI -0.0040 to +0.0158). Match totals: no gain, unchanged.
+  Went live ahead of its confirmation read (user: "take this approach as far as possible"), which
+  `score_projections.py` prints: at 500 matches logged with a `shape`, below 0 sets `TEAM_SHAPE` back to 1.
+- **Test 9, the same spread on each-team lines: FAIL** (22 Dec, `review/test9_each_team_shape.py`, fixed before running).
+  +0.0028 a match (CI -0.0000 to +0.0055) against +0.004. The live each-team price stays, and stays cautious: 1+ 0.748
+  projected v 0.779 actual, 2+ 0.381 v 0.396, 3+ 0.138 v 0.131.
+- **Shortlist rules against 4,814 unseen matches (22 Dec).** Tail floor: the model is calibrated at 30-40% (totals 0.349
+  v 0.351, team lines 0.348 v 0.345) and high below 30% (team lines 8-15%: 0.112 v 0.091), so the floor moved from 40%
+  to 30%, half stake below 40%. Heavy underdogs' 3+ lines: 0.372 v 0.354, 5% high, the size of the whole bar, so the rule stays.
+  Serie A caution: 0.1 cards fits 2026-27 best (0.3 now over-corrects), so it was cut to 0.1. Replayed on every
+  screenshotted price since 1 Nov, one line a match: 23 bets, 15 won, +3.9 units before; 36 bets, 20 won, +4.2 after
+  (+3.2 with half stakes). More bets at about the same total profit: not proof that the looser rules pay.
 - **Test 3, fast league level: FAIL** (22 Nov, `review/test3_league_level.py`). A 30-day, 30-match-prior
   league correction on top of the fit: +0.0017 a match on 2024-27 (95% CI -0.0000 to +0.0035), positive in
   2024-25 only (+0.0052), slightly negative in 2025-26 and 2026-27; +0.0037 on the tuned seasons. No setting

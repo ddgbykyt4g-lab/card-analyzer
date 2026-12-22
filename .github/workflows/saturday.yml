@@ -117,7 +117,7 @@ jobs:
           {
             echo "# Price sheet $day (automatic, no team-news research)"
             echo
-            echo "Overs: take only at about +8-10% EV. Log what you bet with price_sheet.py --log-bet."
+            echo "Overs: take only at +5% value or more (agent/price_card.py lists the odds). Log what you bet with price_sheet.py --log-bet."
             echo
             echo '```'
             python price_sheet.py --db cards.db --days ${{ steps.season.outputs.days }}

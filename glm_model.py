@@ -24,6 +24,7 @@ import math
 import sqlite3
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -268,6 +269,42 @@ class CardGLM:
         mu = np.exp(np.clip(self.d.design(rows) @ self.beta, -10, 5))
         sizes = [self.size.get(int(self.d.lg[2 * m])) for m in matches]
         return mu[0::2], mu[1::2], sizes
+
+
+# ───────────────────────────── One team's card spread (test 8, live from glm-v4.3) ─────────────────────────────
+# Post-freeze test 8 (agent/POST_FREEZE.md, review/test8_team_shape.py): one team's cards bunch around the projection
+# more tightly than Poisson, so 2+ lands a little more often than Poisson says and 4+ less. A Conway-Maxwell-Poisson
+# with the same mean and one nu per league (1 = Poisson, above 1 = tighter), fitted on 2022-26. Used for single-team
+# lines only: match totals and each-team lines are priced as before. Leagues not tested (Greece, Belgium) stay at 1.
+TEAM_SHAPE = {"EPL": 1.10, "LALIGA": 1.02, "SERIEA": 1.32, "BUNDES": 1.10, "LIGUE1": 1.22, "SPL": 1.24}
+
+
+@lru_cache(maxsize=4096)
+def team_pmf(mu: float, nu: float = 1.0, kmax: int = 40) -> tuple[float, ...]:
+    """P(0..kmax cards) for one team with mean mu."""
+    if mu <= 0:
+        return (1.0,) + (0.0,) * kmax
+
+    def at(log_lam: float) -> list[float]:
+        logs = [k * log_lam - nu * math.lgamma(k + 1) for k in range(kmax + 1)]
+        top = max(logs)
+        w = [math.exp(x - top) for x in logs]
+        total = sum(w)
+        return [x / total for x in w]
+
+    if nu == 1.0:
+        return tuple(at(math.log(mu)))
+    lo, hi = -20.0, 20.0
+    for _ in range(60):  # the mean rises with lambda: bisect for the lambda whose mean is mu
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if sum(k * p for k, p in enumerate(at(mid))) < mu else (lo, mid)
+    return tuple(at((lo + hi) / 2))
+
+
+def team_tail(mu: float, line: float, selection: str, nu: float = 1.0) -> tuple[float, float]:
+    """(p_win, p_push) for one team's cards over or under a line."""
+    pmf = team_pmf(float(mu), float(nu or 1.0))
+    return side_probs(lambda k: pmf[k] if k < len(pmf) else 0.0, line, selection)
 
 
 # ───────────────────────────── Each-team dependence (test 2b, live from glm-v4.2) ─────────────────────────────

@@ -58,7 +58,7 @@ There is no live odds feed yet, so value is expressed as **the minimum price wor
   start from the sheet's push-aware `min_over`/`min_under` (+5%), which is now the overs bar too.
 - Shortlist widely (13 Dec 2026, user's decision: the binding limit on bets was how few lines got priced, not the
   rules). Up to 15 selections, one per match (its best line by the rules below), from every match today where Sky
-  Bet has card markets (not Greece; Belgium only if Sky Bet lists it), the adjusted probability at least 40% (see
+  Bet has card markets (not Greece; Belgium only if Sky Bet lists it), the adjusted probability at least 30% (half stake below 40%; see
   Tail bets below) and the minimum odds realistic for that market. The model's projection is reason enough: research
   adjusts the probability or drops a line on specific evidence, but finding no news is not a reason to drop one.
   Rank by how far the model's projection for that market sits above the league's usual card count. Flag correlated
@@ -71,15 +71,16 @@ There is no live odds feed yet, so value is expressed as **the minimum price wor
   the reason column:
   - **Heavy underdogs' card lines** (own win probability under about 20%): a blowout kills the fouling, so
     the model's underdog boost can overshoot. Prefer the match total or skip; never the long team lines.
-  - **Serie A overs (23 Nov 2026)**: the model runs about 0.3 cards a match high in Serie A this season, so an
-    over there must still clear +5% with the projection 0.3 cards lower (team lines scaled in proportion).
+  - **Serie A overs (23 Nov 2026)**: the model ran high in Serie A this season, so an
+    over there must still clear +5% with the projection 0.1 cards lower (0.3 until 22 Dec 2026) (team lines scaled in proportion).
     `check_prices.py` applies it ("pass: Serie A caution"); use its verdict. Review at the end of the season.
   - **Team lines**: name the team's most-booked players and check they are expected to start. If they are
     likely benched or out, take 3 pts off the team-line probability or drop it.
   - **Edges above about +20% on a team line of 3+ cards or longer**: treat as a sign the model is missing
     something (it disagrees with the market by most of a card). Shortlist the shorter line on the same team
     instead (e.g. 2+ rather than 3+), or skip.
-  - **Tail bets**: an over the model gives under 40% is a pass even when it shows value; if a shorter line on
+  - **Tail bets**: an over the model gives under 30% is a pass even when it shows value (40% until 22 Dec 2026;
+    30-40% is now a half-stake bet); if a shorter line on
     the same market clears the bar, that line is the selection.
   - **Unders**: none while the live log shows the model projecting too few cards (`agent/score_projections.py`),
     and never when the bookmaker rates the match or team above the model (derbies, notorious teams).

@@ -20,6 +20,10 @@ import csv
 import math
 import sqlite3
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from glm_model import TEAM_SHAPE, team_tail  # noqa: E402
 
 CARDS = "t.yellows + t.second_yellows + t.straight_reds"  # Sky Bet counting
 VETO_LINES, VETO_SE = 100, 2.0
@@ -29,9 +33,9 @@ def needed_p(odds: float, bar: float = 0.05, push: float = 0.0) -> float:
     return (1 + bar - push) / odds
 
 
-def poisson_over(mu: float, line: float) -> float:
-    k = math.floor(line)
-    return 1 - sum(math.exp(-mu) * mu ** i / math.factorial(i) for i in range(k + 1))
+def team_over(mu: float, line: float, league: str | None = None) -> float:
+    """One team over the line, with its league's card spread, as team lines are priced now (glm-v4.3)."""
+    return team_tail(mu, line, "over", TEAM_SHAPE.get(league, 1.0))[0]
 
 
 def pmf_over(pmf: list[float], line: float) -> float:
@@ -62,7 +66,7 @@ def calibration(rows: list[dict], cards: dict[tuple[int, int], int], market: str
             got = cards[(m, 1)] + cards[(m, 0)] > line
             sides = [(p, got)]
         else:
-            sides = [(poisson_over(float(r["mu_home" if h else "mu_away"]), line), cards[(m, h)] > line)
+            sides = [(team_over(float(r["mu_home" if h else "mu_away"]), line, r.get("league")), cards[(m, h)] > line)
                      for h in (1, 0) if (m, h) in cards]
         for p, got in sides:
             if abs(p - model_p) <= width:

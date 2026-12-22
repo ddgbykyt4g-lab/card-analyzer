@@ -7,7 +7,7 @@ stored in that row (Sky Bet: yellow 1, second yellow 1, straight red 1). Reports
 2.5-6.5, RMSE and over-rate calibration, per model version, next to the walk-forward backtest figures,
 then projected against actual cards by league and by projected level (where the model runs high or low),
 and, for rows logged with the league's team link (rho, from 22 Nov 2026), the each-team confirmation read of
-post-freeze test 2b.
+post-freeze test 2b; and, from glm-v4.3, test 8's (the tighter spread of one team's cards).
 Usage: python agent/score_projections.py [cards.db] [data/projections.csv]
 """
 import csv
@@ -18,7 +18,7 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from glm_model import each_team_over, joint_prob  # noqa: E402
+from glm_model import each_team_over, joint_prob, team_pmf  # noqa: E402
 
 LINES = (2.5, 3.5, 4.5, 5.5, 6.5)
 # glm-v4.1 walk-forward backtest, untuned seasons 2024-27, all leagues, Sky Bet card count, scored on the
@@ -168,6 +168,30 @@ CONFIRM_N = 500  # about 10 weeks of fixtures; at 300 the interval is about as w
 FINAL_N = 1000   # the one further look, about the end of the season
 
 
+def score_shape(db: str, path: str) -> tuple[int, float, float]:
+    """Test 8's confirmation read, on matches logged with a league shape (glm-v4.3 on): how much better the tighter
+    team spread scores than Poisson, log-loss a match over both teams, and its standard error."""
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    kickoff = dict(con.execute("SELECT match_id, kickoff_utc FROM matches").fetchall())
+    by_ext = {e.split(":", 1)[-1]: m for m, e in
+              con.execute("SELECT match_id, external_id FROM matches WHERE external_id LIKE 'espn%'")}
+    cards = {(m, h): c for m, h, c in con.execute(
+        """SELECT t.match_id, t.is_home, t.yellows + t.second_yellows + t.straight_reds FROM match_team_cards t
+           JOIN matches m USING (match_id) WHERE m.status = 'finished'""")}
+    con.close()
+    gains = []
+    for mid, r in latest_before_kickoff(path, kickoff, by_ext).items():
+        nu = float(r.get("shape") or 1)
+        if nu == 1 or (mid, 1) not in cards or (mid, 0) not in cards:
+            continue
+        gains.append(sum(math.log(team_pmf(mu, nu)[cards[mid, h]] / team_pmf(mu, 1.0)[cards[mid, h]])
+                         for mu, h in ((float(r["mu_home"]), 1), (float(r["mu_away"]), 0))))
+    n = len(gains)
+    mean = sum(gains) / n if n else 0.0
+    se = math.sqrt(sum((g - mean) ** 2 for g in gains) / (n * (n - 1))) if n > 1 else float("nan")
+    return n, mean, se
+
+
 def report(acc: dict[str, dict]) -> str:
     if not acc:
         return "No scored matches yet: the log needs finished matches that were projected before kickoff."
@@ -194,5 +218,10 @@ def report(acc: dict[str, dict]) -> str:
 
 
 if __name__ == "__main__":
-    print(report(score(sys.argv[1] if len(sys.argv) > 1 else "cards.db",
-                       sys.argv[2] if len(sys.argv) > 2 else "data/projections.csv")))
+    paths = (sys.argv[1] if len(sys.argv) > 1 else "cards.db",
+             sys.argv[2] if len(sys.argv) > 2 else "data/projections.csv")
+    print(report(score(*paths)))
+    n, gain, err = score_shape(*paths)
+    if n:
+        print(f"One team's cards, tighter spread v Poisson (test 8, live from glm-v4.3): {gain:+.4f} a match on {n} "
+              f"matches (standard error {err:.4f}). Read at 500: below 0, set TEAM_SHAPE back to 1.")

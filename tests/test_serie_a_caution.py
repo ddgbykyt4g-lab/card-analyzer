@@ -1,4 +1,5 @@
-"""Serie A caution (23 Nov 2026): an over there must still clear the +8% bar with the projection 0.3 cards lower."""
+"""Serie A caution (23 Nov 2026): an over there must still clear the +8% bar with the projection a little lower
+(0.3 cards until 22 Dec 2026, 0.1 since)."""
 import sys
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -33,17 +34,20 @@ def verdicts(league, market, rows, monkeypatch):
     return {r["line"]: r["verdict"] for r in out["rows"]}
 
 
-def test_monza_2plus_at_4_5_is_a_pass_in_serie_a_but_a_bet_elsewhere(monkeypatch):
-    assert verdicts("SERIEA", "home", [(1.5, 1.8, 20 / 23 + 1)], monkeypatch)[1.5].startswith("pass: Serie A caution")
-    assert verdicts("EPL", "home", [(1.5, 1.8, 20 / 23 + 1)], monkeypatch)[1.5] == "BET"
-
-
-def test_total_over_3_5_at_evens_is_a_pass_in_serie_a(monkeypatch):
-    v = verdicts("SERIEA", "total", [(3.5, 2.0, 1.7), (4.5, 3.5, 1.25)], monkeypatch)
+def test_caution_blocks_a_thin_edge_in_serie_a_only(monkeypatch):
+    # Monza 2+ (62.6% on 2.12 cards) at 1.70: +6.3% raw, under +5% with the projection 0.1 lower
+    assert verdicts("SERIEA", "home", [(1.5, 1.70, 2.1)], monkeypatch)[1.5].startswith("pass: Serie A caution")
+    assert verdicts("EPL", "home", [(1.5, 1.70, 2.1)], monkeypatch)[1.5] == "BET"
+    v = verdicts("SERIEA", "total", [(3.5, 1.92, 1.8)], monkeypatch)
     assert v[3.5].startswith("pass: Serie A caution")
-    assert verdicts("LALIGA", "total", [(3.5, 2.0, 1.7)], monkeypatch)[3.5] == "BET"
+    assert verdicts("LALIGA", "total", [(3.5, 1.92, 1.8)], monkeypatch)[3.5] == "BET"
+
+
+def test_monza_2plus_at_4_5_now_bets(monkeypatch):
+    """Blocked at 0.3 (23 Nov 2026), a bet at 0.1."""
+    assert verdicts("SERIEA", "home", [(1.5, 1.8, 20 / 23 + 1)], monkeypatch)[1.5] == "BET"
 
 
 def test_a_big_enough_edge_still_bets_in_serie_a(monkeypatch):
-    # Monza 2+ at 2.2: +40% on the model, still well over +8% with the projection shaded
+    # Monza 2+ at 2.2: +40% on the model, still well over the bar with the projection shaded
     assert verdicts("SERIEA", "home", [(1.5, 2.2, None)], monkeypatch)[1.5] == "BET"

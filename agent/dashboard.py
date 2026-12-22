@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """Phone dashboard: writes a Markdown page (reports/latest.md) that the GitHub app renders.
 
-Today's and tomorrow's matches from price_sheet --json with the lowest odds worth taking (overs at
-+5% EV, unders at the sheet's +5%), plus your pending bets and track record from cards.db.
+Today's and tomorrow's matches from price_sheet --json with the lowest odds worth taking per market
+(agent/price_card.py, check_prices.py's rules), plus your pending bets and track record from cards.db.
 Usage: python agent/dashboard.py /tmp/sheet.json [cards.db] [health.txt] > reports/latest.md
 """
 import json
 import sqlite3
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from price_card import NOT_ON_SKY, UNCONFIRMED, lines, text  # noqa: E402
 
 UK = ZoneInfo("Europe/London")
 ISO = "%Y-%m-%dT%H:%M:%SZ"
 OVER_EV = 0.05  # +8% until 13 Dec 2026 (agent/check_prices.py)
-LINES = (2.5, 3.5, 4.5, 5.5)
-TEAM_LINES = (0.5, 1.5, 2.5)
 REPO = "https://github.com/ddgbykyt4g-lab/card-analyzer"
 
 
@@ -25,10 +27,6 @@ def uk(iso: str) -> datetime:
 
 def money(x: float) -> str:
     return f"{'+' if x >= 0 else '-'}£{abs(x):.2f}"
-
-
-def odds(x: float | None) -> str:
-    return f"{x:.2f}" if x and x < 100 else "–"
 
 
 def match_block(m: dict) -> list[str]:
@@ -44,18 +42,16 @@ def match_block(m: dict) -> list[str]:
         return out + ["", f"Not priced: {m.get('skipped', 'not enough history')}", ""]
     home, away = m["fixture"].split(" v ", 1)
     split = f" ({home} {p['home_mu']:.1f}, {away} {p['away_mu']:.1f})" if "home_mu" in p else ""
-    out += [f"Projected cards **{p['cards']:.1f}**{split}", "", "| Cards | Over at least | Under at least |",
-            "|---|---|---|"]
-    for r in m["lines"]:
-        if r["line"] in LINES:
-            over_min = (1 + OVER_EV - r["p_push"]) / r["p_over"] if r["p_over"] > 1e-9 else None
-            out.append(f"| {r['line']:g} | {odds(over_min)} | {odds(r['min_under'])} |")
-    for side, name in (("home", home), ("away", away)):
-        rows = [t for t in m.get("team_lines", {}).get(side, []) if t["line"] in TEAM_LINES]
-        if rows:
-            cells = " · ".join(f"o{t['line']:g} {odds((1 + OVER_EV) / t['p_over'] if t['p_over'] > 1e-9 else None)}"
-                               for t in rows)
-            out.append(f"\n{name} cards, over at least: {cells}")
+    out += [f"Projected cards **{p['cards']:.1f}**{split}", ""]
+    if m["league"] in NOT_ON_SKY:
+        return out + ["Sky Bet has no card markets for this league.", ""]
+    if m["league"] in UNCONFIRMED:
+        out += ["Only if Sky Bet lists card markets for this match.", ""]
+    names = dict(total="Match", home=home, away=away, each="Each team")
+    rows = lines(m)
+    if rows:
+        out += ["| Cards | Take only at or above |", "|---|---|"]
+        out += [f"| {names[k]} | {text(v)} |" for k, v in rows.items()]
     return out + [""]
 
 
@@ -105,7 +101,7 @@ def main() -> int:
     made = uk(sheet["generated_at"])
     book = sheet.get("book", "Sky Bet")
     out = [f"# Card prices · {made:%a %d %b}", "",
-           f"Updated {made:%H:%M} UK · priced for {book} · overs need +{OVER_EV:.0%} EV, unders +5%. "
+           f"Updated {made:%H:%M} UK · priced for {book} · overs need +{OVER_EV:.0%} value. "
            "Team news not checked.", "",
            f"**[➕ Log a bet]({REPO}/actions/workflows/log-bet.yml)** (tap *Run workflow*)", ""]
     health = "OK"
@@ -126,7 +122,8 @@ def main() -> int:
             out += match_block(m)
     out += bets_section(db)
     out += ["---", "Odds shown are the **lowest worth taking**: take a price at or above them, skip anything "
-            "below. Stake £10 flat. Nothing here places bets."]
+            "below. Prefer the shortest line that pays, one bet a match. £10 flat; * means half stake (model under "
+            "40%). Nothing here places bets."]
     print("\n".join(out))
     return 0
 

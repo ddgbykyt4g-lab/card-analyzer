@@ -91,9 +91,10 @@ def price_match(projector: Projector, fx: sqlite3.Row, lines: list[float], min_e
         return out
     pmf = priced.pmf
     out["projection"] = dict(cards=round(priced.rating, 3), **priced.detail)
-    if priced.detail.get("model") == "glm":  # per-team lines (Poisson on each team's expected cards)
+    if priced.detail.get("model") == "glm":  # per-team lines, with the league's card spread (test 8)
+        shape = priced.detail.get("shape", 1.0)
         out["team_lines"] = {
-            side: [dict(line=tl, p_over=(po := poisson_tail(priced.detail[f"{side}_mu"], tl, "over")[0]),
+            side: [dict(line=tl, p_over=(po := team_tail(priced.detail[f"{side}_mu"], tl, "over", shape)[0]),
                         fair_over=odds_for(po, 0, 0), min_over=odds_for(po, 0, min_ev),
                         fair_under=odds_for(1 - po, 0, 0), min_under=odds_for(1 - po, 0, min_ev))
                    for tl in TEAM_LINES]
@@ -250,6 +251,12 @@ def poisson_tail(mu: float, line: float, selection: str) -> tuple[float, float]:
     return side_probs(pmf, line, selection)
 
 
+def team_tail(mu: float, line: float, selection: str, shape: float = 1.0) -> tuple[float, float]:
+    """One team's line with its league's card spread (glm-v4.3); shape 1 is poisson_tail."""
+    from glm_model import team_tail as tail  # lazy, like Projector: keeps the PCR model numpy-free
+    return tail(mu, line, selection, shape)
+
+
 def log_bet(db: DB, projector: Projector, text: str, now: datetime, days: float, min_ev: float,
             placed: datetime | None = None, adjusted_p: float | None = None, reason: str | None = None,
             espn_cards=ESPN_CARDS) -> dict:
@@ -300,7 +307,7 @@ def log_bet(db: DB, projector: Projector, text: str, now: datetime, days: float,
             p_win, p_push, projected = f(mu_h, mu_a, rho, bet["line"]), 0.0, mu_h + mu_a
         else:
             mu = mu_h if kind == "home" else mu_a
-            p_win, p_push = poisson_tail(mu, bet["line"], bet["selection"])
+            p_win, p_push = team_tail(mu, bet["line"], bet["selection"], priced.detail.get("shape", 1.0))
             projected = mu
     if adjusted_p is not None and adjusted_p + p_push > 1:
         con.rollback()
@@ -424,6 +431,10 @@ def main(argv: list[str] | None = None) -> int:
         w = book_weights(db.con, args.book)
         sheet = [price_match(projector, fx, sorted(args.lines), args.min_ev, w)
                  for fx in fixtures(db.con, now, args.days)]
+        if projector.glm is not None:  # win chances: the phone price list needs them for the heavy-underdog rule
+            win = {m: (h, a) for m, h, a in db.con.execute("SELECT match_id, p_home, p_away FROM match_prices")}
+            for m in sheet:
+                m["p_win"] = win.get(m["match_id"])
         if args.json:
             print(json.dumps({"generated_at": now.strftime(ISO), "min_ev": args.min_ev, "book": args.book,
                               "card_weights": dict(yellow=w.yellow, second_yellow=w.second_yellow,

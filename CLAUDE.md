@@ -71,7 +71,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   03:17, 05:17 UTC; GitHub started scheduled runs 6-8 hours late in Nov 2026). A `due` job outside the `cards-db`
   group skips attempts once `data/last_run/saturday` holds that Saturday's date; a Friday run is for the next day:
   collector, settle, price sheet saved to `reports/<date>-prices.md`, push, then a phone alert built by
-  `agent/free_summary.py` (overs at +5% EV). No team-news research. Needs the `NTFY_TOPIC` repo secret;
+  `agent/free_summary.py` (every match's lowest odds worth taking). No team-news research. Needs the `NTFY_TOPIC` repo secret;
   run it by hand from the Actions tab (`workflow_dispatch`). It also writes the phone dashboard
   `reports/latest.md` (`agent/dashboard.py`).
 - `.github/workflows/log-bet.yml`: logs a bet from the GitHub app (inputs: bet, placed, adjusted_p,
@@ -92,7 +92,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
 - `.github/workflows/projections.yml` (Sunday-Friday, first of three attempts at 02:47, 04:47, 07:47 UTC, guarded by
   `data/last_run/projections` the same way) and the Saturday run append the model's
   pre-kickoff projection for every match in the next 2 days to `data/projections.csv` (`agent/log_projections.py`:
-  model version, card weights, expected cards, pmf 0-20). It pushes that file, and cards.db only when a bet settled. Score it with
+  model version, card weights, expected cards, pmf 0-20). It pushes that file and `reports/latest.md`, and cards.db only when a bet settled. Score it with
   `python agent/score_projections.py cards.db data/projections.csv` (latest projection before kickoff per match).
 
 - `agent/health.py` checks the data after each Saturday collect (results missing for recent matches,
@@ -127,6 +127,10 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   its confirmation read, which still runs: `score_projections.py` compares linked with independent on matches
   logged with `rho` (500+ matches, gain's 95% interval above 0, each team 2+ gap narrower; one final look at
   1,000). If it fails, each-team pricing goes back to independent.
+- **Tighter team cards (test 8; live from 22 Dec 2026 as `glm-v4.3`):** single-team lines use a Conway-Maxwell-Poisson
+  with each league's `TEAM_SHAPE` (`glm_model.team_tail`), same projections; match totals and each-team lines are
+  unchanged (test 9 failed; each-team prices are known to be cautious). +0.0076 a match on 2024-27. Confirmation read at
+  500 matches logged with `shape`: `score_projections.py` prints it; below 0, set `TEAM_SHAPE` back to 1.
 - Default `--model glm` (`glm_model.py`): team-level card regression with team discipline, opponent
   provocation, referee and home effects (shrunk toward the league average, 120-day recency half-life)
   plus pre-match 1X2 market odds as match context, and team foul rates (fouls committed and drawn,
@@ -161,7 +165,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   - research-prompt line: `"Home v Away | market | over 3.5 @ 2.15 | Sky Bet | model p | adjusted p | reason"`
   - past bets: add `--placed "YYYY-MM-DD HH:MM"` (UK time); also `--adjusted-p 0.45 --reason "..."`.
   Bets that `value_finder.py` logs itself stay paper bets with stake 0.
-- Real money (user's decision, 11 Nov 2026): £10 flat per bet, following the current-rule verdict of
+- Real money (user's decision, 11 Nov 2026): £10 flat per bet (£5 where the model gives 30-40%, from 22 Dec 2026), following the current-rule verdict of
   `check_prices.py` (model value +5% from 13 Dec 2026, +8% before; user's decision after
   `review/conservatism_audit.py`, adopted as the standing rule); the blend rule is scored as paper bets for experiment A. Revisit if the
   experiment passes or fails.
@@ -169,10 +173,14 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   yellow 1, straight red 1, no staff cards (two yellows = 2, yellow then straight red = 2). Pricing refits
   the GLM in the bookmaker's card units; `price_sheet.py` prices for Sky Bet by default (`--book NAME`).
 - Track record: `python settle.py --db cards.db --report` (user's bets vs model view vs paper bets).
+- Prices to beat (22 Dec 2026; only 98 of 279 matches had been priced since 10 Nov): the daily and Saturday runs alert
+  the phone (held until 08:30 UK on the daily run) with the lowest odds worth taking on every match that day, and
+  refresh `reports/latest.md`. `agent/price_card.py` applies `check_prices.py`'s rules and rounds up to Sky Bet's odds.
 - Checking logged prices: `python agent/check_prices.py --db cards.db data/prices/<file>` prints value, the
   minimum odds and a verdict per line for matches not yet kicked off, applying the shortlist rules of
-  `agent/SATURDAY.md` step 5 (overs +5%, no tail bets under 40%, long team lines, heavy underdogs, no unders
-  for now, Serie A overs must clear the bar with the projection 0.3 cards lower: user's decision, 23 Nov 2026). It reads only; the user decides and places.
+  `agent/SATURDAY.md` step 5 (overs +5%, no tail bets under 30%, half stake at 30-40%, long team lines, heavy underdogs,
+  no unders for now, Serie A overs must clear the bar with the projection 0.1 cards lower). The tail floor (was 40%) and
+  Serie A cut (was 0.3) moved on 22 Dec 2026, on 4,814 unseen matches (`agent/POST_FREEZE.md`). It reads only; the user decides and places.
 - Rule audit (from 3 Dec 2026): `python review/rule_audit.py` scores every screenshotted Sky Bet over by the rule that
   turned it away (tail, heavy underdog, Serie A caution, edge above 20%, near misses at +3-5% (+5-8% while the bar was +8%), and from 6 Dec the
   unders the model would back at +5%) against the result,

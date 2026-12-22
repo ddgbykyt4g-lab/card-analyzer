@@ -1,24 +1,31 @@
 #!/usr/bin/env python3
-"""Phone-alert text for the free (no-Claude) Saturday run: today's matches from price_sheet --json.
+"""Phone alert with the day's prices to beat: every match from price_sheet --json, one line each.
 
-Overs use a 5% EV bar (8% until 13 Dec 2026) (the model leans slightly towards overs); unders aren't listed (not backed while the
-model runs low). Serie A matches are flagged: their overs must clear the bar with the projection 0.3 cards lower
-(check_prices.py applies it). DAY is the date the run is for: a Friday-night run lists Saturday's matches.
+Each line gives the lowest Sky Bet odds worth taking per market (agent/price_card.py, check_prices.py's rules): the
+match total, each team's own cards, and both teams. Sent by the daily run and the free Saturday run, so every match
+can be checked by eye. DAY is the date the run is for: a Friday-night run lists Saturday's matches.
 Usage: python agent/free_summary.py /tmp/sheet.json [settle report file] [--day YYYY-MM-DD]
+Exit code 3 with nothing printed when --quiet is given and no match can be priced that day.
 """
 import json
 import sys
 from datetime import date, datetime, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from price_card import NOT_ON_SKY, UNCONFIRMED, match_text  # noqa: E402
 
 UK = ZoneInfo("Europe/London")
 OVER_EV = 0.05  # +8% until 13 Dec 2026 (agent/check_prices.py)
-MAIN_LINES = (3.5, 4.5)
+MAX_CHARS = 3300  # notify.sh cuts the message at 3,500
 
 
 def main() -> int:
     args = sys.argv[1:]
     day = None
+    quiet = "--quiet" in args
+    args = [a for a in args if a != "--quiet"]
     if "--day" in args:
         i = args.index("--day")
         day = date.fromisoformat(args[i + 1])
@@ -29,23 +36,28 @@ def main() -> int:
     out = []
     for m in sheet["matches"]:
         ko = datetime.strptime(m["kickoff_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone(UK)
-        if ko.date() != today or m["projection"] is None:
+        if ko.date() != today or m["projection"] is None or m.get("league") in NOT_ON_SKY:
             continue
         flags = (" PROV" if m["provisional"] else "") + (" THIN-REF" if m.get("thin_ref") else "") \
-            + (" SERIE-A-CAUTION" if m.get("league") == "SERIEA" else "")
-        cells = []
-        for r in m["lines"]:
-            if r["line"] in MAIN_LINES and r["p_over"] > 0:
-                over_min = (1 + OVER_EV - r["p_push"]) / r["p_over"]
-                cells.append(f"o{r['line']:g}>={over_min:.2f}")
-        out.append(f"{ko:%H:%M} {m['fixture']} ({m['projection']['cards']:.1f}){flags}: " + " ".join(cells))
+            + (" IF SKY LISTS IT" if m.get("league") in UNCONFIRMED else "")
+        out.append(f"{ko:%H:%M} {m['fixture']} ({m['projection']['cards']:.1f}){flags}: {match_text(m)}")
+    if quiet and not out:
+        return 3
     when = "today" if today == datetime.now(UK).date() else f"{today:%A %d %b}"
-    head = f"{len(out)} matches {when} (projected cards; min odds, overs at +{OVER_EV:.0%} EV)."
-    body = [head] + out if out else [f"No matches priced for {when}."]
+    head = (f"{len(out)} matches {when}. Take a price only at these odds or longer (+{OVER_EV:.0%} value; * = half "
+            "stake; shortest line that pays, one bet a match). Then send me the screenshot.")
+    shown, size = [], len(head)
+    for row in out:
+        if size + len(row) + 1 > MAX_CHARS - 200:
+            break
+        shown.append(row); size += len(row.encode()) + 1
+    body = [head] + shown if out else [f"No matches priced for {when}."]
+    if len(shown) < len(out):
+        body.append(f"+{len(out) - len(shown)} more in reports/latest.md")
     if len(args) > 1:
         lines = [l.strip() for l in open(args[1]) if l.strip().startswith("Your bets")]
         body += lines[:1]
-    body.append("Full sheet in reports/. Nothing placed; team news not checked.")
+    body.append("Full list in reports/latest.md. Nothing placed; team news not checked.")
     print("\n".join(body))
     return 0
 

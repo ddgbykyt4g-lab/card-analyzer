@@ -14,15 +14,17 @@ def line(p, odds, side="total", ln=3.5, underdog=False, league="EPL", mu=4.0, mu
 
 def test_groups_follow_the_rules_in_order():
     assert group(line(0.60, 1.90)) == "bet"                                          # +14%
-    assert group(line(0.35, 3.50)) == "tail"                                         # +23% but under 40%
+    assert group(line(0.35, 3.50)) == "half_stake"                                   # +23%, model 30-40%
+    assert group(line(0.28, 4.50)) == "tail"                                         # +26% but under 30%
     assert group(line(0.58, 1.90, side="away", ln=2.5, underdog=True)) == "underdog"
     assert group(line(0.58, 1.90, side="away", ln=1.5, underdog=True)) == "bet"     # 2+ is allowed
     assert group(line(0.55, 2.30, side="home", ln=2.5, mu=2.8)) == "big_edge"        # +26% on 3+
     assert group(line(0.57, 1.88)) == "bet"                                          # +7%: clears +5%
     assert group(line(0.55, 1.89)) == "near_miss"                                    # +4%
     assert group(line(0.50, 1.90)) is None                                           # -5%
-    # Serie A: +10% on the raw model, below the bar with the projection 0.3 lower
-    assert group(line(0.55, 2.00, league="SERIEA", mu=3.6)) == "serie_a"
+    # Serie A: +6% on the raw model, below the bar with the projection 0.1 lower
+    assert group(line(0.53, 2.00, league="SERIEA", mu=3.6)) == "serie_a"
+    assert group(line(0.55, 2.00, league="SERIEA", mu=3.6)) == "bet"                 # +10% survives 0.1
 
 
 def test_audit_counts_wins_and_flat_profit():

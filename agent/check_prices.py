@@ -33,7 +33,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from collect_cards import DB  # noqa: E402
-from price_sheet import MIN_REF_MATCHES, book_weights, find_match, fixtures, poisson_tail  # noqa: E402
+from price_sheet import MIN_REF_MATCHES, book_weights, find_match, fixtures, poisson_tail, team_tail  # noqa: E402
 from value_finder import ISO, Config, Projector, make_pmf, side_probs  # noqa: E402
 from glm_model import each_team_over  # noqa: E402
 
@@ -44,14 +44,21 @@ UK = ZoneInfo("Europe/London")
 # review/conservatism_audit.py found the lines at +5-8% the most profitable group (11 of 15 won) and no extra
 # profit above +8%, where Sky Bet's ~8% margin means the model's "value" is mostly its own error.
 OVER_EV, UNDER_EV = 0.05, 0.05
-TAIL_P = 0.40          # an over the model rates below this is a tail bet
+# Tail floor lowered from 40% to 30% on 22 Dec 2026: on 4,814 unseen matches (2024-27) the model is calibrated at
+# 30-40% (totals 34.9% v 35.1% actual, team lines 34.8% v 34.5%) and runs high only below 30% (team lines under 15%
+# by a fifth). Longer odds swing more, so 30-40% lines are backed at half stake.
+TAIL_P = 0.30          # an over the model rates below this is a tail bet
+FULL_STAKE_P = 0.40    # from here up a bet is full stake; between the two, half
+HALF_STAKE = "BET at half stake (model under 40%)"
+BLEND_TAIL_P = 0.40    # experiment A's blend rule keeps the floor it started with
 LONG_TEAM_LINE = 2.5   # "3 or more" and longer
 BIG_EDGE = 0.20
-UNDERDOG_P = 0.20
-# Serie A caution (user's decision, 23 Nov 2026): the model runs about 0.3 cards a match high in Serie A this season
-# (2026-27 backtest -0.31 on 110 matches, live log -0.29 on 60). An over there must still clear the bar with the
-# projection 0.3 cards lower (team lines scaled in proportion). Review at the end of the season.
-SHADE_LEAGUES = {"SERIEA": 0.3}
+UNDERDOG_P = 0.20      # kept 22 Dec 2026: these teams' 3+ lines run about 5% high (37.2% v 35.4%), the whole bar
+# Serie A caution (user's decision, 23 Nov 2026, at 0.3 cards: backtest -0.31 on 110 matches, live log -0.29 on 60).
+# An over there must still clear the bar with the projection this much lower (team lines scaled in proportion). Cut to
+# 0.1 on 22 Dec 2026: over 160 matches of 2026-27 that fits its main lines best (36.0% v 35.6% actual; 0.3 gives
+# 32.0%), and the live log is down to -0.10 on 110. Review at the end of the season.
+SHADE_LEAGUES = {"SERIEA": 0.1}
 # Experiment A, fixed in advance (review/EXPERIMENT_A.md): don't tune these on the results they are judged by
 BLEND_W = 0.5       # weight on the model, logit scale; the rest is the bookmaker's de-vigged probability
 BLEND_EV = 0.02     # blended value needed: break-even if a third of the model's disagreement is real
@@ -92,7 +99,7 @@ def verdicts(rows: list[dict], team_line: bool = False, underdog: bool = False) 
             blend_verdict = "-"
         elif vb < BLEND_EV:
             blend_verdict = "no"
-        elif p < TAIL_P:
+        elif p < BLEND_TAIL_P:
             blend_verdict = "pass: tail"
         elif team_line and underdog and r["line"] >= LONG_TEAM_LINE:
             blend_verdict = "pass: underdog"
@@ -117,7 +124,7 @@ def verdicts(rows: list[dict], team_line: bool = False, underdog: bool = False) 
         elif bet_found:
             verdict = "longer line: prefer the shorter one"
         else:
-            verdict, bet_found = "BET", True
+            verdict, bet_found = "BET" if p >= FULL_STAKE_P else HALF_STAKE, True
         if r["value_under"] is not None and r["value_under"] >= UNDER_EV:
             verdict += f"; under shows {r['value_under']:+.0%}, not backed while the model runs low"
         out.append(dict(r, verdict=verdict))
@@ -161,8 +168,9 @@ def price_block(con: sqlite3.Connection, projector: Projector, fx: sqlite3.Row, 
             rows.append(dict(line=line, p_over=p, p_push=0.0, over=over, under=under, p_indep=indep, p_shade=p_shade))
             continue
         elif priced.detail.get("model") == "glm":
-            p, push = poisson_tail(priced.detail[f"{side}_mu"], line, "over")
-            p_shade = poisson_tail(priced.detail[f"{side}_mu"] * shade["factor"], line, "over")[0] if shade else None
+            mu, shape = priced.detail[f"{side}_mu"], priced.detail.get("shape", 1.0)
+            p, push = team_tail(mu, line, "over", shape)
+            p_shade = team_tail(mu * shade["factor"], line, "over", shape)[0] if shade else None
         else:
             return None  # team lines need the GLM's per-team projection
         rows.append(dict(line=line, p_over=p, p_push=push, over=over, under=under, p_shade=p_shade))
@@ -215,7 +223,8 @@ def render(fx: sqlite3.Row, block: dict, priced: dict) -> str:
         vb = "-" if r["value_blend"] is None else f"{r['value_blend']:+.0%}"
         out.append(f"  {r['line']:>5g} {over:>6} {r['p_over']:>6.0%} {value:>6} {needs:>6} | {sky:>5} {mix:>6} {vb:>6}  "
                    f"{r['verdict']} / {r['blend_verdict']}")
-    pick = lambda key: next((f"over {r['line']:g} at {r['over']:.2f}" for r in priced["rows"] if r[key].startswith("BET")), "no bet")
+    pick = lambda key: next((f"over {r['line']:g} at {r['over']:.2f}"
+                             + (" (half stake)" if r[key] == HALF_STAKE else "") for r in priced["rows"] if r[key].startswith("BET")), "no bet")
     out.append(f"  => current rule: {pick('verdict')}   |   blend rule (experiment A): {pick('blend_verdict')}")
     if any(r["margin_assumed"] for r in priced["rows"]):
         out.append(f"  * no under price: Sky Bet's margin assumed at {OVERROUND - 1:.1%}")

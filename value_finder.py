@@ -36,7 +36,8 @@ MODEL_VERSION = "pcr-v1"
 # glm-v4: team foul rates (committed, drawn) as features; glm-v4.1: same model, on card data with two-yellow
 # dismissals counted once (they were 2 cards too high outside England, and in England from 2026-27)
 # glm-v4.2 (23 Nov 2026): same projections; each-team lines priced with the teams' card link (test 2b).
-MODEL_VERSIONS = {"pcr": "pcr-v1", "glm": "glm-v4.2"}
+# glm-v4.3 (22 Dec 2026): same projections; single-team lines priced with each league's tighter card spread (test 8).
+MODEL_VERSIONS = {"pcr": "pcr-v1", "glm": "glm-v4.3"}
 
 
 # ───────────────────────────── Config & types ─────────────────────────────
@@ -291,12 +292,14 @@ class Projector:
         scale = w.yellow
         if self.glm is not None and (g := self._glm(w).predict(fx["match_id"])):
             size = g["size"]
+            from glm_model import TEAM_SHAPE  # lazy: glm_model imports this module
+            league = fx["league"] if "league" in fx.keys() else None
             return Priced(g["mean"] * scale, make_pmf(g["mean"], size), scale,
                           f"GLM H {g['home']:.2f} A {g['away']:.2f}"
                           + ("" if g["has_prices"] else " (no 1X2 prices)")
                           + f" dist={'NB r=%.1f' % size if size else 'Poisson'}",
                           dict(model="glm", home_mu=round(g["home"], 3), away_mu=round(g["away"], 3),
-                               has_prices=g["has_prices"], rho=g["rho"],
+                               has_prices=g["has_prices"], rho=g["rho"], shape=TEAM_SHAPE.get(league, 1.0),
                                distribution=f"NB r={size:.1f}" if size else "Poisson"))
         proj = project(self.stats, self.cfg, fx, w)
         if proj is None:

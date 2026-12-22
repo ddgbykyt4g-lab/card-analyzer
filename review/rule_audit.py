@@ -10,9 +10,10 @@ this keeps the record of the lines each rule turns away, to judge the rules on 3
 Each priced over (half lines; latest pre-kickoff screenshot of the line, the model's projection logged before
 that screenshot, as experiment A scores them) goes into the first group that fits, in check_prices.py's order:
   bet             value at the bar (+5% from 13 Dec 2026, +8% before) or more and no rule against it (what the current rule would back)
-  tail            value at the bar or more, model under 40%                         (rule: tail bets)
+  half_stake      the same, model 30-40%: backed at half stake from 22 Dec 2026, blocked as a tail bet before
+  tail            value at the bar or more, model under 30% (under 40% before)      (rule: tail bets)
   underdog        value at the bar, team line 3+ for a team under 20% to win          (rule: heavy underdogs, 2+ only)
-  serie_a         value at the bar, but not with the Serie A projection 0.3 lower     (rule: Serie A caution)
+  serie_a         value at the bar, but not with the Serie A projection 0.1 lower (0.3 before 22 Dec)   (rule: Serie A caution)
   big_edge        value above +20% on a team line of 3+                        (warning: edge too big)
   near_miss       value +3% to the bar, model 40% or more                       (just short of the bar;
                   +5% to +8% before the bar moved on 13 Dec 2026)
@@ -34,11 +35,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from experiment_a import cluster_ci, load_lines  # noqa: E402
 from wf import ROOT, pois_over  # noqa: E402
 
-from check_prices import BIG_EDGE, LONG_TEAM_LINE, OVER_EV, SHADE_LEAGUES, TAIL_P  # noqa: E402
+from check_prices import BIG_EDGE, FULL_STAKE_P, LONG_TEAM_LINE, OVER_EV, SHADE_LEAGUES, TAIL_P  # noqa: E402
+from glm_model import team_tail  # noqa: E402
 
 NEAR = 0.03   # near misses start here (0.05 while the bar was +8%)
 UNDER_EV = 0.05
-GROUPS = ("bet", "tail", "underdog", "serie_a", "big_edge", "near_miss")
+GROUPS = ("bet", "half_stake", "tail", "underdog", "serie_a", "big_edge", "near_miss")
 ALL_LEAGUES = ("EPL", "LALIGA", "SERIEA", "BUNDES", "LIGUE1", "SPL", "GREEK", "BELG")
 
 
@@ -52,7 +54,7 @@ def shaded_p(r: dict) -> float:
         base = pois_over(r["mu"], r["line"])
         return r["p"] * pois_over(max(r["mu"] - cut, 0.01), r["line"]) / base if base > 0 else r["p"]
     total = r["mu_total"]
-    return pois_over(r["mu"] * (total - cut) / total, r["line"])
+    return team_tail(r["mu"] * (total - cut) / total, r["line"], "over", r.get("shape", 1.0))[0]
 
 
 def group(r: dict) -> str | None:
@@ -69,8 +71,8 @@ def group(r: dict) -> str | None:
             return "serie_a"
         if team and r["line"] >= LONG_TEAM_LINE and value > BIG_EDGE:
             return "big_edge"
-        return "bet"
-    if value >= NEAR and p >= TAIL_P:
+        return "bet" if p >= FULL_STAKE_P else "half_stake"
+    if value >= NEAR and p >= FULL_STAKE_P:
         return "near_miss"
     return None
 
@@ -81,7 +83,7 @@ def is_under(r: dict) -> bool:
     if not r.get("under_odds"):
         return False
     q = 1 - r["p"]
-    return q >= TAIL_P and q * r["under_odds"] - 1 >= UNDER_EV
+    return q >= FULL_STAKE_P and q * r["under_odds"] - 1 >= UNDER_EV
 
 
 def summary(rows: list[dict], won, odds, p, rng) -> dict:

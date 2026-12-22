@@ -92,7 +92,7 @@ def test_logged_each_team_bet_uses_the_link(db, tmp_path):
 
 def test_old_projection_log_gets_the_rho_column(tmp_path):
     path = tmp_path / "p.csv"
-    old = FIELDS[:-1]
+    old = FIELDS[:FIELDS.index("rho")]
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, old)
         w.writeheader()
@@ -100,7 +100,7 @@ def test_old_projection_log_gets_the_rho_column(tmp_path):
     upgrade_header(str(path))
     with open(path, newline="") as f:
         rows = list(csv.DictReader(f))
-    assert list(rows[0]) == FIELDS and rows[0]["rho"] == "" and rows[0]["pmf"] == "x"
+    assert list(rows[0]) == FIELDS and rows[0]["rho"] == rows[0]["shape"] == "" and rows[0]["pmf"] == "x"
     upgrade_header(str(path))  # already current: unchanged
     with open(path, newline="") as f:
         assert list(csv.DictReader(f))[0] == rows[0]

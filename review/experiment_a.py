@@ -27,7 +27,9 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from wf import ROOT, connect, pois_over  # noqa: E402
+from wf import ROOT, connect  # noqa: E402
+
+from glm_model import team_tail  # noqa: E402
 
 from check_prices import BLEND_W, blend, market_prob, verdicts  # noqa: E402
 
@@ -216,7 +218,7 @@ def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str, le
         snaps.append(dict(s))
     out = []
     for s in latest_prices(snaps).values():
-        side = SIDE[s["code"]]
+        side, shape = SIDE[s["code"]], 1.0
         proj = [r for r in logged.get(s["match_id"], []) if r["logged_at"] <= s["captured_at"]]
         if s["match_id"] not in actual or not proj or not s["over_odds"]:
             continue
@@ -227,10 +229,11 @@ def load_lines(con: sqlite3.Connection, log: str, espn_path: str, since: str, le
             mu = float(r["mu_total"])
         else:
             mu = float(r[f"mu_{side}"])
-            p = pois_over(mu, s["line"])
+            shape = float(r.get("shape") or 1)   # the spread the line was priced with (blank before glm-v4.3: Poisson)
+            p = team_tail(mu, s["line"], "over", shape)[0]
         mkt, assumed = market_prob(s["over_odds"], s["under_odds"])
         p_win = None if side == "total" else s["p_home"] if side == "home" else s["p_away"]
-        out.append(dict(s, side=side, p=p, mu=mu, mu_total=float(r["mu_total"]), mkt=mkt, assumed=assumed, mix=blend(p, mkt),
+        out.append(dict(s, side=side, p=p, mu=mu, mu_total=float(r["mu_total"]), shape=shape, mkt=mkt, assumed=assumed, mix=blend(p, mkt),
                         y=float(actual[s["match_id"]][side] > s["line"]), event=event_id(s["external_id"]),
                         underdog=p_win is not None and p_win < 0.20))
     return out

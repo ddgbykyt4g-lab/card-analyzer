@@ -28,7 +28,7 @@ def test_match_total_takes_the_shortest_line_that_clears_the_bar():
     assert verdict(out, 3.5) == "BET"                      # +5.3%: clears the +5% bar (13 Dec 2026)
     assert verdict(out, 4.5).startswith("longer line")     # same view, more variance
     assert verdict(out, 5.5).startswith("longer line")
-    assert verdict(out, 6.5).startswith("pass: tail bet")
+    assert verdict(out, 6.5).startswith("longer line")     # 30%: no longer a tail bet (22 Dec 2026)
     bet = next(r for r in out if r["line"] == 4.5)
     assert bet["value_over"] == pytest.approx(0.155)
     assert bet["min_over"] == pytest.approx(1.05 / 0.63)
@@ -43,14 +43,22 @@ def test_overs_bar_is_five_percent():
 def test_value_only_in_the_tail_is_no_bet():
     """Brest v Lyon, 8 Nov 2026: 4+ break-even, 5+ +4%, 6+ +11% at 28%."""
     out = verdicts(rows((3.5, 0.64, 11 / 7, None), (4.5, 0.44, 2.36, None), (5.5, 0.28, 4.0, None)))
-    assert [r["verdict"] for r in out] == ["no", "no", "pass: tail bet (model under 40%)"]
+    assert [r["verdict"] for r in out] == ["no", "no", "pass: tail bet (model under 30%)"]
+
+
+def test_lines_the_model_gives_30_to_40_percent_are_half_stake_bets():
+    """22 Dec 2026: calibrated from 30% up. The blend rule (experiment A) keeps its 40% floor."""
+    out = verdicts(rows((4.5, 0.45, 2.1, None), (5.5, 0.34, 3.7, None), (6.5, 0.29, 5.0, None)))
+    assert [r["verdict"] for r in out] == ["no", "BET at half stake (model under 40%)", "pass: tail bet (model under 30%)"]
+    assert next(r for r in out if r["line"] == 5.5)["blend_verdict"] == "pass: tail"
+    assert verdict(verdicts(rows((4.5, 0.40, 2.8, None))), 4.5) == "BET"
 
 
 def test_long_team_lines():
     """Espanyol v La Coruna, 7 Nov 2026: 3+ at 19/20 is the bet; a big edge on 3+ would be a warning."""
     espanyol = rows((1.5, 0.79, 11 / 9, 3.7), (2.5, 0.57, 1.95, 19 / 11), (3.5, 0.34, 3.7, 11 / 9))
     out = verdicts(espanyol, team_line=True)
-    assert [r["verdict"] for r in out] == ["no", "BET", "pass: tail bet (model under 40%)"]
+    assert [r["verdict"] for r in out] == ["no", "BET", "warning: edge above 20% on a long team line, take the shorter line or skip"]
     out = verdicts(rows((1.5, 0.80, 1.2, None), (2.5, 0.57, 2.2, None)), team_line=True)
     assert verdict(out, 2.5).startswith("warning: edge above 20%")
     assert verdict(verdicts(rows((2.5, 0.57, 2.2, None))), 2.5) == "BET"  # the same price on a match total
@@ -136,12 +144,12 @@ def test_blend_rule_sits_beside_the_current_rule_without_changing_it():
     leeds = verdicts(rows((3.5, 0.79, 4 / 3, 2.9), (4.5, 0.63, 11 / 6, 11 / 6), (5.5, 0.46, 2.8, 15 / 11),
                           (6.5, 0.30, 5.0, 1.125)))
     assert [(r["verdict"].split(":")[0], r["blend_verdict"]) for r in leeds] == [
-        ("BET", "no"), ("longer line", "BET"), ("longer line", "longer line"), ("pass", "pass: tail")]  # +5% bar
+        ("BET", "no"), ("longer line", "BET"), ("longer line", "longer line"), ("longer line", "pass: tail")]  # +5% bar
     bet = next(r for r in leeds if r["line"] == 4.5)
     assert (round(bet["market"], 2), round(bet["blend"], 3), round(bet["value_blend"], 3)) == (0.50, 0.566, 0.038)
     espanyol = verdicts(rows((1.5, 0.79, 11 / 9, 3.7), (2.5, 0.57, 1.95, 19 / 11), (3.5, 0.34, 3.7, 11 / 9)), team_line=True)
     assert [(r["verdict"].split(":")[0], r["blend_verdict"]) for r in espanyol] == [
-        ("no", "no"), ("BET", "no"), ("pass", "pass: tail")]
+        ("no", "no"), ("BET", "no"), ("warning", "pass: tail")]
     whole = verdicts([dict(line=4.0, p_over=0.45, p_push=0.20, over=2.0, under=2.0)])
     assert whole[0]["blend"] is None and whole[0]["blend_verdict"] == "-"              # no blend where a push is possible
 

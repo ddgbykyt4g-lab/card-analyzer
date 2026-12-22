@@ -93,7 +93,7 @@ jobs:
             tail -1 /tmp/prices.txt
           done
           snaps > /tmp/snaps_after
-          python collect_cards.py --db cards.db --season ${{ steps.season.outputs.label }} --no-cups
+          python collect_cards.py --db cards.db --season ${{ steps.season.outputs.label }} --no-cups 2>&1 | tee /tmp/collect.log
           pending > /tmp/pending_after
 
       - name: Log any queued bets (a waiting "Log a bet" run can be replaced by this one)
@@ -120,12 +120,19 @@ jobs:
           grep '^CHECK' /tmp/settle.txt > /tmp/check.txt || true
           [ ! -s /tmp/check.txt ] || agent/notify.sh "Bet needs checking" "$(cat /tmp/check.txt)"
 
+      - name: Today's prices to beat (every match, so none goes unchecked)
+        run: |
+          python price_sheet.py --db cards.db --days 2 --json > /tmp/sheet.json
+          python agent/health.py cards.db /tmp/collect.log | tee /tmp/health.txt
+          python agent/dashboard.py /tmp/sheet.json cards.db /tmp/health.txt > reports/latest.md
+          python agent/free_summary.py /tmp/sheet.json --quiet > /tmp/today.txt || [ $? = 3 ]   # 3: no matches today
+
       - name: Commit and push the log
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p data/last_run && TZ=Europe/London date +%F > data/last_run/projections   # later attempts skip
-          git add data/projections.csv data/last_run
+          git add data/projections.csv data/last_run reports/latest.md
           [ ! -f data/espn_cards.csv ] || git add data/espn_cards.csv   # ESPN's card counts: the settlement cross-check
           if [ -s /tmp/logged.json ]; then
             git add cards.db; git add -A data/bet_queue   # queued bets were logged here
@@ -139,6 +146,14 @@ jobs:
           git diff --cached --quiet || git commit -q -m "Projection log ${{ steps.season.outputs.day }}"
           git checkout -- . && git clean -fdq
           git pull -q --rebase origin main && git push -q origin HEAD:main
+
+      - name: Phone alert with today's prices
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          [ -s /tmp/today.txt ] || exit 0
+          title="Prices to beat today"; [ "$(cat /tmp/health.txt)" = "OK" ] || title="DATA PROBLEM, check first"
+          NOTIFY_AT=$(TZ=Europe/London date -d "today 08:30" +%s) agent/notify.sh "$title" "$(cat /tmp/today.txt)"
 
       - name: Confirm queued bets
         if: always()
