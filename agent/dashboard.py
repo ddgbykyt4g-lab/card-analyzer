@@ -13,7 +13,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from price_card import NOT_ON_SKY, UNCONFIRMED, lines, text  # noqa: E402
+from market_odds import views  # noqa: E402
+from price_card import NOT_ON_SKY, UNCONFIRMED, elsewhere, lines, text  # noqa: E402
 
 UK = ZoneInfo("Europe/London")
 ISO = "%Y-%m-%dT%H:%M:%SZ"
@@ -29,7 +30,7 @@ def money(x: float) -> str:
     return f"{'+' if x >= 0 else '-'}£{abs(x):.2f}"
 
 
-def match_block(m: dict) -> list[str]:
+def match_block(m: dict, market: dict | None = None) -> list[str]:
     ko = uk(m["kickoff_utc"])
     out = [f"### {ko:%H:%M} {m['fixture']} · {m['league']}"]
     if m["referee"]:
@@ -52,6 +53,8 @@ def match_block(m: dict) -> list[str]:
     if rows:
         out += ["| Cards | Take only at or above |", "|---|---|"]
         out += [f"| {names[k]} | {text(v)} |" for k, v in rows.items()]
+    if extra := elsewhere(m, market):
+        out += ["", f"{extra} (match total; ✓ = already pays our price; some count a red as two)"]
     return out + [""]
 
 
@@ -110,7 +113,7 @@ def main() -> int:
             health = f.read().strip()
     if health != "OK":
         out += ["> ⚠️ **Data problem: check before betting**", ">"] + [f"> - {l}" for l in health.splitlines()] + [""]
-    days: dict = {}
+    days, market = {}, views()
     for m in sheet["matches"]:
         days.setdefault(uk(m["kickoff_utc"]).date(), []).append(m)
     if not days:
@@ -119,7 +122,7 @@ def main() -> int:
         label = "Today" if day == made.date() else f"{day:%A %d %b}"
         out += [f"## {label}", ""]
         for m in ms:
-            out += match_block(m)
+            out += match_block(m, market)
     out += bets_section(db)
     out += ["---", "Odds shown are the **lowest worth taking**: take a price at or above them, skip anything "
             "below. Prefer the shortest line that pays, one bet a match. £10 flat; * means half stake (model under "

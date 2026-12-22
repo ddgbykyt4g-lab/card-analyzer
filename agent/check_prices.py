@@ -202,7 +202,7 @@ def render_each(head: str, priced: dict) -> str:
     return "\n".join(out)
 
 
-def render(fx: sqlite3.Row, block: dict, priced: dict) -> str:
+def render(fx: sqlite3.Row, block: dict, priced: dict, market: dict | None = None) -> str:
     team = {"total": "match total", "home": f"{fx['home']} cards", "away": f"{fx['away']} cards",
             "each": "each team"}[block["market"]]
     ref = "no referee yet (league average used)" if fx["referee_id"] is None else \
@@ -228,6 +228,9 @@ def render(fx: sqlite3.Row, block: dict, priced: dict) -> str:
     out.append(f"  => current rule: {pick('verdict')}   |   blend rule (experiment A): {pick('blend_verdict')}")
     if any(r["margin_assumed"] for r in priced["rows"]):
         out.append(f"  * no under price: Sky Bet's margin assumed at {OVERROUND - 1:.1%}")
+    if block["market"] == "total" and (v := (market or {}).get((fx["kickoff_utc"][:10], fx["home"], fx["away"]))):
+        from market_odds import compare
+        out += compare(v, priced["rows"])
     return "\n".join(out)
 
 
@@ -262,9 +265,11 @@ def main() -> int:
     if not latest:
         print("No logged prices for matches that haven't kicked off.")
         return 0
+    from market_odds import views
+    market = views()  # other bookmakers' match totals (agent/market_odds.py), for information
     for block in sorted(latest.values(), key=lambda b: (b["fx"]["kickoff_utc"], b["fx"]["match_id"], b["market"], b["when"])):
         priced = price_block(db.con, projector, block["fx"], block, args.book)
-        print(render(block["fx"], block, priced) if priced else
+        print(render(block["fx"], block, priced, market) if priced else
               f"{block['home']} v {block['away']}: the model can't price this market yet")
         print()
     return 0

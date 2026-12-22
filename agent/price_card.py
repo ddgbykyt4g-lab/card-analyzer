@@ -31,6 +31,12 @@ def fraction(decimal: float) -> str:
     return next((f for f in LADDER if 1 + float(Fraction(f)) >= decimal - 1e-9), f"{decimal:.2f}")
 
 
+def nearest(decimal: float) -> str:
+    """Another bookmaker's odds as the closest everyday fraction, or as a decimal when none is within 0.02."""
+    f = min(LADDER, key=lambda x: abs(1 + float(Fraction(x)) - decimal))
+    return f if abs(1 + float(Fraction(f)) - decimal) <= 0.02 else f"{decimal:.2f}"
+
+
 def lines(m: dict) -> dict[str, list[dict]]:
     """{'total' | 'home' | 'away' | 'each': [dict(n=5, p, need, half)]} for one match of the sheet; n is "n or more"."""
     p = m.get("projection")
@@ -73,8 +79,16 @@ def text(rows: list[dict]) -> str:
     return ", ".join(f"{r['n']}+ {fraction(r['need'])}{'*' if r['half'] else ''}" for r in rows)
 
 
-def match_text(m: dict) -> str:
+def elsewhere(m: dict, market: dict | None) -> str:
+    """Other bookmakers on this match's total (agent/market_odds.py views()), or '' when there's nothing."""
+    from market_odds import short_text
+    v = (market or {}).get((m["kickoff_utc"][:10], *m["fixture"].split(" v ", 1)))
+    return short_text(v, lines(m).get("total", [])) if v else ""
+
+
+def match_text(m: dict, market: dict | None = None) -> str:
     """One match on one line, for the phone alert."""
     home, away = m["fixture"].split(" v ", 1)
     names = dict(total="Match", home=home, away=away, each="Each team")
-    return " | ".join(f"{names[k]} {text(v)}" for k, v in lines(m).items())
+    cells = [f"{names[k]} {text(v)}" for k, v in lines(m).items()]
+    return " | ".join(cells + ([extra] if (extra := elsewhere(m, market)) else []))

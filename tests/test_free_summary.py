@@ -65,9 +65,9 @@ def test_quiet_run_says_nothing_when_no_match_is_on(tmp_path):
 
 
 def test_long_day_points_to_the_dashboard(tmp_path):
-    many = [match("2026-11-28T15:00:00Z", f"Very Long Home Name {i} v Very Long Away Name {i}", "EPL") for i in range(40)]
+    many = [match("2026-11-28T15:00:00Z", f"Very Long Home Name {i} v Very Long Away Name {i}", "EPL") for i in range(80)]
     out = run(str(sheet(tmp_path, *many)), "--day", "2026-11-28")
-    assert len(out.encode()) < 3500 and "more in reports/latest.md" in out
+    assert 3500 < len(out.encode()) < 10500 and "more in reports/latest.md" in out
 
 
 def test_dashboard_lists_the_same_prices(tmp_path, db):

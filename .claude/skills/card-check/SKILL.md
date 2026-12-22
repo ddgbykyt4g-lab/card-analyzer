@@ -62,6 +62,10 @@ Transcribe them into `data/prices/<YYYY-MM>.txt` (format in `CLAUDE.md`), then:
 python agent/log_prices.py --db cards.db data/prices/<file>
 python agent/check_prices.py --db cards.db data/prices/<file>
 ```
+For a match total, first refresh that match's prices at other bookmakers so both are from the same hour (one of 500
+free credits a month): `python agent/market_odds.py fetch --match "Home v Away"`. `check_prices.py` then prints them under
+the table. They are information, not a verdict (`review/EXPERIMENT_B.md`): mention a better price elsewhere, with the
+warning that some bookmakers count a red card as two. Commit `data/market/` with the price file.
 Use its current-rule verdict. Commit and push the price file (and `cards.db` only when no workflow is queued
 or running).
 

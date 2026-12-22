@@ -207,6 +207,11 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
 - Don't change the schema without asking; propose migrations as new `.sql` files.
 - Don't lower the per-host throttles in `HOST_INTERVAL`.
 - Fix unmatched team or referee names by inserting rows into `name_aliases`, not by editing code.
+- Other bookmakers' match totals (user's go-ahead, 22 Dec 2026): `agent/market_odds.py fetch|show|score`, from
+  the-odds-api.com with `ODDS_API_KEY` (never print it; the workflows need it as a repo secret and skip without it). Free
+  plan, 500 credits a month, one a match; match totals only, six leagues, **no Sky Bet card prices**. Saved to `data/market/`,
+  not `cards.db`; shown in the phone list, dashboard and `check_prices.py`. Information only: experiment B
+  (`review/EXPERIMENT_B.md`, rule fixed before any data) scores it at 50 matches and no verdict or stake uses it.
 - `odds_snapshots`, `bookmakers` and `markets` have no automatic collector; ask before adding an odds source.
   Prices the user sends as screenshots are transcribed into `data/prices/<YYYY-MM>.txt` (blocks `total`, `home`,
   `away`, or `each` for "each team N+" screens, rows like `2+ 15/8`) and loaded with

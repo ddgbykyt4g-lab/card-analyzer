@@ -139,6 +139,11 @@ jobs:
       - name: Log projections
         run: python agent/log_projections.py --db cards.db --days ${{ steps.season.outputs.days }}
 
+      - name: Other bookmakers' card totals (information only; needs the ODDS_API_KEY secret, skipped without it)
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python agent/market_odds.py fetch --db cards.db --hours 24
+
       - name: Phone dashboard
         run: |
           python agent/dashboard.py /tmp/sheet.json cards.db /tmp/health.txt > reports/latest.md

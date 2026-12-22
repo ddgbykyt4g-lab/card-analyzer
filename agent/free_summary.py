@@ -14,11 +14,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from market_odds import views  # noqa: E402
 from price_card import NOT_ON_SKY, UNCONFIRMED, match_text  # noqa: E402
 
 UK = ZoneInfo("Europe/London")
 OVER_EV = 0.05  # +8% until 13 Dec 2026 (agent/check_prices.py)
-MAX_CHARS = 3300  # notify.sh cuts the message at 3,500
+MAX_CHARS = 9500  # notify.sh sends a long list as up to three alerts of 3,500
 
 
 def main() -> int:
@@ -33,19 +34,21 @@ def main() -> int:
     with open(args[0]) as f:
         sheet = json.load(f)
     today = day or datetime.now(UK).date()
-    out = []
+    out, market = [], views()
     for m in sheet["matches"]:
         ko = datetime.strptime(m["kickoff_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone(UK)
         if ko.date() != today or m["projection"] is None or m.get("league") in NOT_ON_SKY:
             continue
         flags = (" PROV" if m["provisional"] else "") + (" THIN-REF" if m.get("thin_ref") else "") \
             + (" IF SKY LISTS IT" if m.get("league") in UNCONFIRMED else "")
-        out.append(f"{ko:%H:%M} {m['fixture']} ({m['projection']['cards']:.1f}){flags}: {match_text(m)}")
+        out.append(f"{ko:%H:%M} {m['fixture']} ({m['projection']['cards']:.1f}){flags}: {match_text(m, market)}")
     if quiet and not out:
         return 3
     when = "today" if today == datetime.now(UK).date() else f"{today:%A %d %b}"
     head = (f"{len(out)} matches {when}. Take a price only at these odds or longer (+{OVER_EV:.0%} value; * = half "
             "stake; shortest line that pays, one bet a match). Then send me the screenshot.")
+    if any("✓" in row for row in out):
+        head += " ✓ = another bookmaker already pays it (some count a red as two)."
     shown, size = [], len(head)
     for row in out:
         if size + len(row) + 1 > MAX_CHARS - 200:

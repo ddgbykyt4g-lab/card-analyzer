@@ -38,6 +38,15 @@ the bookmaker paid (they record it with `settle.py --confirm`). Never guess it.
 python price_sheet.py --db cards.db --days 2 --json > /tmp/sheet.json
 python price_sheet.py --db cards.db --days 2
 ```
+Then get other bookmakers' match totals for any match the overnight run missed (one free credit each, nothing when
+none are up; skipped quietly without `ODDS_API_KEY`):
+```
+python agent/market_odds.py fetch --db cards.db --hours 14
+python agent/market_odds.py show
+```
+They are for information (`review/EXPERIMENT_B.md`): say where a price elsewhere beats the shortlist's minimum, and commit
+`data/market/` with the report, but don't add, drop or adjust a selection because of them.
+
 Use only matches kicking off **today (UK date)**. If there are none, skip to step 6 and say so.
 
 ## 4. Research what the model can't see
@@ -114,7 +123,7 @@ Write `reports/<YYYY-MM-DD>.md` containing:
 
 Then commit `cards.db` and the report and push:
 ```
-git add cards.db reports/ && git commit -m "Saturday shortlist <date>" && git fetch origin main && git rebase origin/main && git push origin HEAD:main
+git add cards.db reports/ data/market && git commit -m "Saturday shortlist <date>" && git fetch origin main && git rebase origin/main && git push origin HEAD:main
 git fetch origin main && git status -sb | head -1   # must show main in sync with origin/main
 ```
 (add the attribution lines your environment requires to the commit message).
