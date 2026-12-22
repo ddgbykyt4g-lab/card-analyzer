@@ -48,10 +48,12 @@ Do their work, don't write in their voice.
 - Value bar: the standing rule in `CLAUDE.md` (overs +5% from 13 Dec 2026). Minimum odds =
   `(1 + bar - p_push) / p`, with p the adjusted probability and p_push 0 on half lines. No unders, no tail bets
   (model under 30%; 30-40% is half stake), heavy underdogs (under 20% to win) 2+ only, Serie A overs shaded 0.1 cards.
-- At most 8 selections, one per match: adjusted p of at least 30%, a concrete reason, and a reason that survives
-  the trader's case. Flag selections from the same match or team.
-- Without Sky Bet prices it is a **price-check list**, not a shortlist. Ask for screenshots: the Total tab, the
-  card side's team tab and the "each team" tab, both columns.
+- One selection per match, every match that has one: adjusted p of at least 30%. The trader's case is a risk to
+  report, not a veto (step 5 has the vetoes). Flag selections from the same match or team.
+- Without Sky Bet prices it is a **price-check list**, not a shortlist, and it covers **every** match that day: give
+  the output of `python agent/free_summary.py /tmp/sheet.json` (the lowest odds worth taking on each market) and ask
+  for a screenshot of any price that beats it, "each team" tabs included: they are hardly ever checked, and the
+  model's prices for them are cautious.
 
 ## 4. When screenshots arrive
 

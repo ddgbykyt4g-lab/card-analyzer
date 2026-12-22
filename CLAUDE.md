@@ -165,7 +165,8 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
   - research-prompt line: `"Home v Away | market | over 3.5 @ 2.15 | Sky Bet | model p | adjusted p | reason"`
   - past bets: add `--placed "YYYY-MM-DD HH:MM"` (UK time); also `--adjusted-p 0.45 --reason "..."`.
   Bets that `value_finder.py` logs itself stay paper bets with stake 0.
-- Real money (user's decision, 11 Nov 2026): £10 flat per bet (£5 where the model gives 30-40%, from 22 Dec 2026), following the current-rule verdict of
+- Real money (user's decision, 11 Nov 2026): £10 flat per bet (half stake where the model gives 30-40%: added with the looser tail floor on 22 Dec 2026, not the
+  user's own figure), following the current-rule verdict of
   `check_prices.py` (model value +5% from 13 Dec 2026, +8% before; user's decision after
   `review/conservatism_audit.py`, adopted as the standing rule); the blend rule is scored as paper bets for experiment A. Revisit if the
   experiment passes or fails.

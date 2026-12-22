@@ -7,12 +7,12 @@ hasn't kicked off, prices the latest block of each market. It only reads: nothin
 
 Rules (the overs bar and the cautions in SATURDAY.md step 5):
   overs need +5% value (+8% until 13 Dec 2026, see OVER_EV), unders +5%;
-  an over the model gives under 40% is a tail bet: pass (the model is least reliable there);
+  an over the model gives under 30% is a tail bet: pass (the model runs high there); 30-40% is a bet at half stake;
   on a team line of 3+ cards, an edge above +20% is a warning, not a bet: take the shorter line or skip;
   a heavy underdog (under 20% to win) gets 2+ at most;
   only the shortest line that clears the bar is the bet: the longer ones are the same view with more variance;
   unders are shown but not recommended while the model projects too few cards (agent/POST_FREEZE.md);
-  Serie A overs must still clear the bar with the projection 0.3 cards lower (SHADE_LEAGUES), or it's a pass.
+  Serie A overs must still clear the bar with the projection 0.1 cards lower (SHADE_LEAGUES), or it's a pass.
 
 Each-team blocks ("each": both teams 2+, ...) are priced with the teams' card link (post-freeze test 2b,
 glm_model.each_team_over; live from glm-v4.2), and beside that, for comparison, as the old independent price.
