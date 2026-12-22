@@ -374,8 +374,12 @@ def main() -> int:
     if not key:
         print("ODDS_API_KEY not set: no comparison with other bookmakers this run")
         return 0
+    feed = Feed(key)
     try:
-        print(fetch(con, Feed(key), datetime.now(timezone.utc), args.hours, only=args.match))
+        print(fetch(con, feed, datetime.now(timezone.utc), args.hours, only=args.match))
+        if feed.left is None:  # nothing to fetch, so the key went unused: a free call shows whether it still works
+            feed.get("sports/")
+            print(f"key accepted, {feed.left} free credits left this month")
     except RuntimeError as e:  # information only: a feed problem must not fail the run
         print(f"WARNING {e}; carrying on without other bookmakers' prices")
     return 0

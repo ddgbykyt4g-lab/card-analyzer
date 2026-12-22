@@ -138,6 +138,27 @@ def test_the_key_never_reaches_an_error(monkeypatch):
     assert "sekret" not in str(e.value) and e.value.__suppress_context__
 
 
+def test_a_quiet_day_still_checks_the_key(ready, monkeypatch, capsys):
+    asked = []
+
+    class Quiet(FakeFeed):
+        def __init__(self, key):
+            super().__init__(left=None)
+
+        def get(self, path, **query):
+            asked.append(path)
+            self.left = 483
+            return []
+
+    path = ready.execute("PRAGMA database_list").fetchone()[2]
+    monkeypatch.setattr(mo, "Feed", Quiet)
+    monkeypatch.setenv("ODDS_API_KEY", "sekret")
+    monkeypatch.setattr(sys, "argv", ["market_odds.py", "fetch", "--db", path, "--hours", "0.001"])
+    assert mo.main() == 0
+    out = capsys.readouterr().out
+    assert asked == ["sports/"] and "key accepted, 483" in out and "sekret" not in out
+
+
 def test_without_a_key_the_run_carries_on(tmp_path):
     r = subprocess.run([sys.executable, str(ROOT / "agent" / "market_odds.py"), "fetch"], capture_output=True, text=True,
                        env={"PATH": "/usr/bin"})
