@@ -1,6 +1,6 @@
 # Card prices · Tue 22 Dec
 
-Updated 09:38 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
+Updated 11:02 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
 
 **[➕ Log a bet](https://github.com/ddgbykyt4g-lab/card-analyzer/actions/workflows/log-bet.yml)** (tap *Run workflow*)
 
