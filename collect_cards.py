@@ -1259,7 +1259,23 @@ async def load_ligue1_referees(ctx: BrowserContext, db: DB, season: str, days: i
 
 
 LALIGA_API = "https://apim.laliga.com/public-service/api/v1"
-LALIGA_KEY = "c13c3a8e2f6b46da9c5c425cf61fab3e"  # public key laliga.com itself sends with every page request
+LALIGA_SITE = "https://www.laliga.com/en-GB/laliga-easports/results"
+
+
+def laliga_key(html: str | None) -> str | None:
+    """The public API key laliga.com's own pages carry in their settings and send with every request."""
+    found = re.search(r'"backendSubscription"\s*:\s*"([0-9a-f]{32})"', html or "")
+    return found.group(1) if found else None
+
+
+async def laliga_params(ctx: BrowserContext) -> str | None:
+    """Query string for LALIGA_API, with the key read from the site each run (the old one stopped working on
+    22 Dec 2026). None, with a line agent/health.py flags, when the site no longer shows one."""
+    key = laliga_key(await fetch_text(ctx, LALIGA_SITE))
+    if key is None:
+        log.warning("laliga.com: no API key on %s, giving up on La Liga referees this run", LALIGA_SITE)
+        return None
+    return f"contentLanguage=en&countryCode=GB&subscription-key={key}"
 
 
 def laliga_referee(match: dict | None) -> str | None:
@@ -1273,12 +1289,15 @@ async def load_laliga_referees(ctx: BrowserContext, db: DB, season: str, days: i
     lo, hi = now - timedelta(hours=12), now + timedelta(days=days)
     played = db.one("""SELECT COUNT(*) FROM matches m JOIN seasons s USING (season_id) JOIN leagues l USING (league_id)
                        WHERE l.code = 'LALIGA' AND s.label = ? AND m.status = 'finished'""", season) or 0
-    key = f"contentLanguage=en&countryCode=GB&subscription-key={LALIGA_KEY}"
+    if (key := await laliga_params(ctx)) is None:
+        return
     rows = []
     for week in range(max(1, played // 10), max(1, played // 10) + 4):  # 10 matches a round
         listing = await fetch_json(ctx, f"{LALIGA_API}/matches?subscriptionSlug=laliga-easports-{season[:4]}"
                                         f"&week={week}&limit=20&{key}")
-        matches = (listing or {}).get("matches", [])
+        if listing is None:  # refused after every retry: the other rounds would be too
+            break
+        matches = listing.get("matches", [])
         for m in matches:
             ko = datetime.fromisoformat(m["date"])
             if lo <= ko <= hi and m.get("status") == "PreMatch":
@@ -1304,12 +1323,15 @@ async def backfill_laliga_referees(ctx: BrowserContext, db: DB, season: str) -> 
         return 0
     played = db.one("SELECT COUNT(*) FROM matches WHERE season_id = ? AND status = 'finished'", sid) or 0
     resolver = TeamResolver(db, db.season_teams(sid))
-    key = f"contentLanguage=en&countryCode=GB&subscription-key={LALIGA_KEY}"
+    if (key := await laliga_params(ctx)) is None:
+        return 0
     filled = 0
     for week in range(1, played // 10 + 2):  # 10 matches a round
         listing = await fetch_json(ctx, f"{LALIGA_API}/matches?subscriptionSlug=laliga-easports-{season[:4]}"
                                         f"&week={week}&limit=20&{key}")
-        for m in (listing or {}).get("matches", []):
+        if listing is None:  # refused after every retry: the other rounds would be too
+            break
+        for m in listing.get("matches", []):
             if m.get("status") == "PreMatch":
                 continue
             h = resolver.resolve(m["home_team"]["nickname"], "laliga.com", warn=False)

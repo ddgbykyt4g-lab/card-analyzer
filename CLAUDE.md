@@ -17,7 +17,8 @@ from 29 Nov 2026, `review/TIER1.md`; Sky Bet has no Greek card markets as of 6 D
      officials only after the match): Premier League API, Scottish FA appointments API, DFB data centre
      referee schedule, Lega Serie A API, Ligue 1 API, LaLiga API, and for Greece the Hellenic FA's epo.gr (Belgium has
      no feed: its matches use the league-average referee). Usually published days ahead; La Liga's
-     the day before each match (by 16:00 Madrid). Until then a match uses the league-average referee
+     the day before each match (by 16:00 Madrid). Until then a match uses the league-average referee. The LaLiga API's
+     public key is read from laliga.com's page every run (`laliga_key`): a hard-coded one expired on 22 Dec 2026
    - Add `--headed` if an appointments page shows a bot challenge
    - Splits red cards into second yellows and straight reds from ESPN match events; `yellows_1h`/`reds_1h`
      mark checked teams. football-data counts a two-yellow dismissal as one red, and its yellow count holds
@@ -60,9 +61,10 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
 
 - `/card-check` (`.claude/skills/card-check/SKILL.md`): the user's daily "which card bets, if any" prompt as a skill:
   price sheet, specialist research, screenshot check, then an argue-against gate before anything is called a bet.
-- `/argue-against` (`.claude/skills/argue-against/SKILL.md`, numbers from `agent/argue_against.py`, read-only): argues
-  as hard as possible against a selection (cushion over the bar, live calibration in that band, market gap, form,
-  referee) and gives bet or no bet. The user's rule: if it survives, bet it; if not, don't.
+- `/argue-against` (`.claude/skills/argue-against/SKILL.md`, numbers from `agent/argue_against.py`, read-only): tries
+  to veto a line `check_prices.py` rates BET: price gone, new sourced facts, bad data, or calibration firmly off (100+
+  lines, 2+ standard errors). No veto means bet (user's rule: if it survives, bet it). Redesigned 22 Dec 2026: the
+  first version needed a cushion bigger than the gap to Sky Bet's price, which no line can meet.
 
 ## Free Saturday run (GitHub Actions)
 - `.github/workflows/saturday.yml` runs once per weekend without Claude, first of four attempts (Fri 22:47, Sat 01:17,

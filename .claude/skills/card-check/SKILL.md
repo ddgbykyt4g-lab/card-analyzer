@@ -19,9 +19,12 @@ If the Saturday report for today (`reports/<date>.md`) already exists, start fro
 ```
 git fetch origin main && git checkout -B main origin/main
 . .venv/bin/activate   # or: python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements.txt
-python collect_cards.py --db cards.db --season <label> --referees-only
+python collect_cards.py --db cards.db --season <label> --no-cups   # about 10 minutes: run it in the background
 python price_sheet.py --db cards.db --days 2 --json > /tmp/sheet.json
 ```
+Run the full collector, not `--referees-only`: the daily run doesn't save its results to `cards.db`, so the
+database can be up to a week behind. Research while it runs. Only if a match kicks off within 30 minutes use
+`--referees-only`, and tell the user the date of the last result the prices rest on.
 Use only matches kicking off on the target date in leagues where Sky Bet has card markets (not Greece; Belgium
 only if the user shows a Sky Bet screen for it). Rank by how far the projection sits above the league's usual count.
 
@@ -60,18 +63,11 @@ python agent/check_prices.py --db cards.db data/prices/<file>
 Use its current-rule verdict. Commit and push the price file (and `cards.db` only when no workflow is queued
 or running).
 
-## 5. Last gate: argue against every survivor
+## 5. Last gate: try to veto every survivor
 
-Before calling anything a bet, run the `argue-against` skill on it (`agent/argue_against.py` gives the
-numbers). In short, argue as hard as possible against it, with numbers:
-- how thin the edge is: the probability needed at the offered price against the model's;
-- the model's live calibration in that band (`data/projections.csv` against results in `cards.db`);
-- the market's margin-free probability;
-- the team's and opponent's card record this season, and the referee's;
-- then the case for, including what earlier tests settled (test 4: the model above a team's season form is
-  calibrated; test 7: line-ups add nothing).
-
-If the edge is smaller than any argument against that still stands, it doesn't survive: no bet.
+Run the `argue-against` skill on every line `check_prices.py` rates BET. It looks for a veto: the price has gone,
+new sourced facts, bad data, or calibration that is firmly off. No veto means it's a bet. A thin edge, the gap to
+Sky Bet's price and season form are risks to mention, not reasons to turn it down.
 
 ## 6. Output
 

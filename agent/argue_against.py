@@ -4,11 +4,14 @@
 
 market is total, home or away; line is the over line (2.5 = 3+ cards); odds are decimal. Take --model-p and
 --market-p from check_prices.py's row for the line. Read-only. Prints:
-- the cushion: model probability minus the probability the odds need at the value bar;
+- the cushion: model probability minus the probability the odds need at the value bar. At or above 0 the line
+  passes; its size is context, not a reason to turn a passing line down;
 - the model's live calibration on lines it priced near the same probability (data/projections.csv);
 - the market gap;
 - the team's (and, for team lines, the opponent-facing) card record this season, and the referee's.
-Whether the selection survives is judged by the skill, not here; the script only states the numbers.
+Of these only two can veto a line: a cushion below 0, and calibration that is firmly off (calibration_veto). The
+market gap can't: a line only clears the bar when the model sits above Sky Bet's margin-free price by more than the
+cushion, so "cushion must beat the market gap" (the rule from 20 to 22 Dec 2026) turned down every bet there is.
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ import sqlite3
 import sys
 
 CARDS = "t.yellows + t.second_yellows + t.straight_reds"  # Sky Bet counting
+VETO_LINES, VETO_SE = 100, 2.0
 
 
 def needed_p(odds: float, bar: float = 0.05, push: float = 0.0) -> float:
@@ -69,6 +73,15 @@ def calibration(rows: list[dict], cards: dict[tuple[int, int], int], market: str
         return {"n": 0}
     rate, mean = hits / n, ps / n
     return {"n": n, "actual": rate, "model": mean, "shift": rate - mean, "se": math.sqrt(rate * (1 - rate) / n)}
+
+
+def calibration_veto(cal: dict, model_p: float, need: float) -> bool:
+    """Firm evidence the model runs high here: VETO_LINES+ lines, at least VETO_SE standard errors below the model
+    (measured at the model's own rate, so 0 of 5 isn't "no error"), and the corrected probability misses the bar."""
+    if cal["n"] < VETO_LINES:
+        return False
+    se = math.sqrt(cal["model"] * (1 - cal["model"]) / cal["n"])
+    return cal["shift"] <= -VETO_SE * se and model_p + cal["shift"] < need
 
 
 def find_match(con: sqlite3.Connection, fixture: str):
@@ -146,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     cushion = a.model_p - need
     print(f"{a.fixture} · {a.market} over {a.line} @ {a.odds:.2f} · {code} {season}")
     print(f"Cushion: model {a.model_p:.1%}, needs {need:.1%} at +{a.bar:.0%} -> {cushion * 100:+.1f} pts "
-          f"(value {a.model_p * a.odds - 1 + a.push:+.1%})")
+          f"(value {a.model_p * a.odds - 1 + a.push:+.1%}){'' if cushion >= 0 else ' VETO: below the bar'}")
 
     with open(a.projections, newline="") as f:
         rows = list(csv.DictReader(f))
@@ -156,14 +169,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Calibration: {cal['n']} {kind} lines the model priced {a.model_p - 0.05:.0%}-{a.model_p + 0.05:.0%}:"
               f" actual {cal['actual']:.1%}, model {cal['model']:.1%}, shift {cal['shift'] * 100:+.1f} pts "
               f"(± {cal['se'] * 100:.1f})")
-        adj = a.model_p + cal["shift"]
-        print(f"  model after that shift: {adj:.1%} -> {'still clears' if adj >= need else 'fails'} the bar")
+        if calibration_veto(cal, a.model_p, need):
+            print(f"  VETO: firmly off, and corrected to {a.model_p + cal['shift']:.1%} it misses the bar")
+        else:
+            print(f"  no veto (needs {VETO_LINES}+ lines, {VETO_SE:g}+ standard errors low, and a miss once corrected)")
     else:
         print("Calibration: no logged lines near this probability yet")
     if a.market_p is not None:
         gap = a.model_p - a.market_p
-        print(f"Market: Sky Bet {a.market_p:.1%}, model {gap * 100:+.1f} pts above it"
-              f"{' (the market already makes it value)' if a.market_p >= need else ''}")
+        print(f"Market: Sky Bet {a.market_p:.1%}, model {gap * 100:+.1f} pts from it (context, not a veto)")
 
     if a.market == "total":
         print(record("Home team's matches", match_totals(con, home_id, season), a.line))

@@ -6,7 +6,7 @@ from conftest import ROOT, finish
 
 sys.path.insert(0, str(ROOT / "agent"))
 
-from argue_against import calibration, find_match, main, needed_p, poisson_over, team_cards  # noqa: E402
+from argue_against import calibration, calibration_veto, find_match, main, needed_p, poisson_over, team_cards  # noqa: E402
 
 
 def test_needed_p_and_poisson_tail():
@@ -54,3 +54,23 @@ def test_find_match_records_and_main(db, tmp_path, capsys):
     assert "+0.8 pts" in out and "Sky Bet 41.0%" in out and "over 2.5 in 1 of 1" in out
     assert main(["--db", path, "--projections", str(proj), "Nobody v Else", "total", "4.5", "2.0",
                  "--model-p", "0.5"]) == 1
+
+
+def test_calibration_vetoes_only_on_firm_evidence():
+    assert not calibration_veto({"n": 0}, 0.50, 0.48)
+    assert not calibration_veto({"n": 40, "model": 0.50, "shift": -0.30}, 0.50, 0.48)   # too few lines
+    assert not calibration_veto({"n": 138, "model": 0.467, "shift": -0.025}, 0.476, 0.467)  # Hamburg, 19 Dec: noise
+    assert calibration_veto({"n": 200, "model": 0.50, "shift": -0.10}, 0.50, 0.48)
+    assert not calibration_veto({"n": 200, "model": 0.50, "shift": -0.10}, 0.70, 0.48)  # still clears the bar
+
+
+def test_passing_line_has_no_veto_and_a_gone_price_does(db, tmp_path, capsys):
+    finish(db, (2, 0, 0), (3, 1, 0))
+    proj = tmp_path / "p.csv"
+    proj.write_text("logged_at,match_id,kickoff_utc,mu_home,mu_away,pmf\n")
+    path = db.execute("PRAGMA database_list").fetchone()[2]
+    args = ["--db", path, "--projections", str(proj), "Arsenal v Leeds", "away", "2.5"]
+    assert main([*args, "2.25", "--model-p", "0.476", "--market-p", "0.41"]) == 0
+    assert "VETO" not in capsys.readouterr().out  # a market gap wider than the cushion is no veto
+    assert main([*args, "2.10", "--model-p", "0.476", "--market-p", "0.41"]) == 0
+    assert "VETO: below the bar" in capsys.readouterr().out

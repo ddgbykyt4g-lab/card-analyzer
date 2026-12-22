@@ -168,3 +168,39 @@ def test_health_flags_finished_matches_left_without_referee(db, tmp_path):
     assert any("finished in the last 14 days have no referee" in p for p in problems(path, None, now))
     later = datetime(2026, 11, 9, 9, 0, tzinfo=timezone.utc)   # outside the 14 days
     assert not any("finished in the last 14 days" in p for p in problems(path, None, later))
+
+
+def test_laliga_key_is_read_from_the_page():
+    key = "0123456789abcdef" * 2
+    page = f'{{"runtimeConfig":{{"backendUrl":"https://x","backendSubscription":"{key}","webviewSubscription":"{"f" * 32}"}}}}'
+    assert cc.laliga_key(page) == key
+    assert cc.laliga_key("<html>no settings</html>") is None
+    assert cc.laliga_key(None) is None
+
+
+def test_laliga_refusal_stops_instead_of_retrying_every_round(db, monkeypatch, caplog):
+    import asyncio
+    calls = []
+
+    async def listing(ctx, url):
+        calls.append(url)
+
+    async def page(ctx, url):
+        return '"backendSubscription":"' + "a" * 32 + '"'
+
+    async def no_key(ctx, url):
+        return "<html></html>"
+
+    class Db:
+        one = staticmethod(lambda *a: 160)
+
+    monkeypatch.setattr(cc, "fetch_json", listing)
+    monkeypatch.setattr(cc, "fetch_text", page)
+    monkeypatch.setattr(cc, "assign_referees", lambda *a: None)
+    asyncio.run(cc.load_laliga_referees(None, Db(), "2026-27", 10))
+    assert len(calls) == 1
+    monkeypatch.setattr(cc, "fetch_text", no_key)
+    asyncio.run(cc.load_laliga_referees(None, Db(), "2026-27", 10))
+    assert len(calls) == 1
+    from health import LOG_PROBLEMS
+    assert LOG_PROBLEMS.search(caplog.text)
