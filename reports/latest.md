@@ -1,10 +1,10 @@
-# Card prices · Tue 22 Dec
+# Card prices · Wed 23 Dec
 
-Updated 11:31 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
+Updated 07:27 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
 
 **[➕ Log a bet](https://github.com/ddgbykyt4g-lab/card-analyzer/actions/workflows/log-bet.yml)** (tap *Run workflow*)
 
-## Wednesday 23 Dec
+## Today
 
 ### 18:00 Olympiakos v AEK · GREEK
 Ref: B Toner (0 past matches) ⚠️ thin referee history
