@@ -1,8 +1,18 @@
 # Card prices · Thu 24 Dec
 
-Updated 07:23 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
+Updated 11:04 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
 
 **[➕ Log a bet](https://github.com/ddgbykyt4g-lab/card-analyzer/actions/workflows/log-bet.yml)** (tap *Run workflow*)
+
+> ⚠️ **Data problem: check before betting**
+>
+> - BELG: 9 matches from the last 10 days have no result. football-data may have stopped updating, so prices use stale data.
+> - BUNDES: 9 matches from the last 10 days have no result. football-data may have stopped updating, so prices use stale data.
+> - EPL: 10 matches from the last 10 days have no result. football-data may have stopped updating, so prices use stale data.
+> - GREEK: 7 matches from the last 10 days have no result. football-data may have stopped updating, so prices use stale data.
+> - LALIGA: 10 matches from the last 10 days have no result. football-data may have stopped updating, so prices use stale data.
+> - SERIEA: 10 matches from the last 10 days have no result. football-data may have stopped updating, so prices use stale data.
+> - SPL: 6 matches from the last 10 days have no result. football-data may have stopped updating, so prices use stale data.
 
 No matches in the next two days.
 
@@ -10,6 +20,10 @@ No matches in the next two days.
 
 **23 settled: 18 won, staked £236.81, profit +£156.03 (+66%)**
 A few hundred settled bets are needed before this means much.
+
+Pending:
+
+- Sat 26 Dec Aston Villa v Leeds: match over 5.5 @ 3.50, £5
 
 Latest results:
 
