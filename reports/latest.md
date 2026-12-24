@@ -1,16 +1,10 @@
-# Card prices · Wed 23 Dec
+# Card prices · Thu 24 Dec
 
-Updated 07:27 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
+Updated 07:23 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
 
 **[➕ Log a bet](https://github.com/ddgbykyt4g-lab/card-analyzer/actions/workflows/log-bet.yml)** (tap *Run workflow*)
 
-## Today
-
-### 18:00 Olympiakos v AEK · GREEK
-Ref: B Toner (0 past matches) ⚠️ thin referee history
-Projected cards **5.0** (Olympiakos 2.0, AEK 3.0)
-
-Sky Bet has no card markets for this league.
+No matches in the next two days.
 
 ## Your bets
 
