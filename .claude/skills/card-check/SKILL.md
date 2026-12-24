@@ -22,8 +22,9 @@ git fetch origin main && git checkout -B main origin/main
 python collect_cards.py --db cards.db --season <label> --no-cups   # about 10 minutes: run it in the background
 python price_sheet.py --db cards.db --days 2 --json > /tmp/sheet.json
 ```
-Run the full collector, not `--referees-only`: the daily run doesn't save its results to `cards.db`, so the
-database can be up to a week behind. Research while it runs. Only if a match kicks off within 30 minutes use
+The daily run saves its results to `cards.db`, so if `data/last_run/projections` (Saturdays: `saturday`) is today's
+date, `--referees-only` is enough until a match has finished since. Otherwise run the full collector, and always
+before calling a bet with under 2 points of cushion: a small correction can flip it. Close to kickoff use
 `--referees-only`, and tell the user the date of the last result the prices rest on.
 Use only matches kicking off on the target date in leagues where Sky Bet has card markets (not Greece; Belgium
 only if the user shows a Sky Bet screen for it). Rank by how far the projection sits above the league's usual count.

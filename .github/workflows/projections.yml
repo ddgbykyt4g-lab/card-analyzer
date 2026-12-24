@@ -1,6 +1,6 @@
 # Daily pre-kickoff projection log (Sunday to Friday; the Saturday run logs its own): updates fixtures,
 # referees and 1X2 prices, appends the model's projection for every match in the next 2 days to
-# data/projections.csv and pushes that file, plus cards.db when a bet settled (otherwise the Saturday run saves it).
+# data/projections.csv and pushes that file, plus cards.db with the day's results (24 Dec 2026), so bets logged later are priced on current data.
 # Score the log with: python agent/score_projections.py cards.db data/projections.csv
 name: Projection log
 
@@ -83,18 +83,12 @@ jobs:
 
       - name: Update fixtures
         run: |
-          pending() { python -c "import sqlite3; print(sqlite3.connect('cards.db').execute(\"SELECT COUNT(*) FROM value_bets WHERE result = 'pending'\").fetchone()[0])"; }
-          pending > /tmp/pending_before
-          snaps() { python -c "import sqlite3; print(sqlite3.connect('cards.db').execute('SELECT COUNT(*) FROM odds_snapshots').fetchone()[0])"; }
-          snaps > /tmp/snaps_before
           # screenshot prices transcribed in a session: load them (re-running is harmless) for closing-line value
           for f in data/prices/*.txt; do   # a bad line skips only its block; flag it, keep loading the rest
             python agent/log_prices.py --db cards.db "$f" > /tmp/prices.txt || echo "::warning file=$f::lines in $f did not load (ERROR above)"
             tail -1 /tmp/prices.txt
           done
-          snaps > /tmp/snaps_after
           python collect_cards.py --db cards.db --season ${{ steps.season.outputs.label }} --no-cups 2>&1 | tee /tmp/collect.log
-          pending > /tmp/pending_after
 
       - name: Log any queued bets (a waiting "Log a bet" run can be replaced by this one)
         run: |
@@ -140,15 +134,9 @@ jobs:
           git add data/projections.csv data/last_run reports/latest.md
           [ ! -d data/market ] || git add data/market
           [ ! -f data/espn_cards.csv ] || git add data/espn_cards.csv   # ESPN's card counts: the settlement cross-check
-          if [ -s /tmp/logged.json ]; then
-            git add cards.db; git add -A data/bet_queue   # queued bets were logged here
-          fi
-          if ! cmp -s /tmp/snaps_before /tmp/snaps_after; then
-            git add cards.db   # new screenshot prices loaded (closing prices for bets)
-          fi
-          if ! cmp -s /tmp/pending_before /tmp/pending_after; then
-            git add cards.db   # a bet settled: keep it (cards.db is otherwise only saved on Saturdays)
-          fi
+          python -c "import sqlite3, sys; sys.exit(sqlite3.connect('cards.db').execute('PRAGMA quick_check').fetchone()[0] != 'ok')"   # never save a damaged file
+          git add cards.db   # results, referees, settled bets, screenshot prices
+          if [ -s /tmp/logged.json ]; then git add -A data/bet_queue; fi   # queued bets were logged here
           git diff --cached --quiet || git commit -q -m "Projection log ${{ steps.season.outputs.day }}"
           git checkout -- . && git clean -fdq
           git pull -q --rebase origin main && git push -q origin HEAD:main

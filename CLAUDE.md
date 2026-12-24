@@ -92,7 +92,7 @@ right); ESPN was right in all 18, so from 2026-11-11 the database takes ESPN's c
 - `.github/workflows/projections.yml` (Sunday-Friday, first of three attempts at 02:47, 04:47, 07:47 UTC, guarded by
   `data/last_run/projections` the same way) and the Saturday run append the model's
   pre-kickoff projection for every match in the next 2 days to `data/projections.csv` (`agent/log_projections.py`:
-  model version, card weights, expected cards, pmf 0-20). It pushes that file and `reports/latest.md`, and cards.db only when a bet settled. Score it with
+  model version, card weights, expected cards, pmf 0-20). It pushes that file, `reports/latest.md` and `cards.db` (every day since 24 Dec 2026, so later bets price on current results). Score it with
   `python agent/score_projections.py cards.db data/projections.csv` (latest projection before kickoff per match).
 
 - `agent/health.py` checks the data after each Saturday collect (results missing for recent matches,
