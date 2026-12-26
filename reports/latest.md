@@ -1,6 +1,6 @@
 # Card prices · Sat 26 Dec
 
-Updated 02:47 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
+Updated 11:45 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
 
 **[➕ Log a bet](https://github.com/ddgbykyt4g-lab/card-analyzer/actions/workflows/log-bet.yml)** (tap *Run workflow*)
 
@@ -324,6 +324,7 @@ A few hundred settled bets are needed before this means much.
 
 Pending:
 
+- Sat 26 Dec Dundee v St Mirren: match over 3.5 @ 1.73, £10
 - Sat 26 Dec Aston Villa v Leeds: match over 5.5 @ 3.50, £5
 
 Latest results:
