@@ -1,10 +1,10 @@
-# Card prices · Fri 25 Dec
+# Card prices · Sat 26 Dec
 
-Updated 07:22 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
+Updated 02:47 UK · priced for Sky Bet · overs need +5% value. Team news not checked.
 
 **[➕ Log a bet](https://github.com/ddgbykyt4g-lab/card-analyzer/actions/workflows/log-bet.yml)** (tap *Run workflow*)
 
-## Saturday 26 Dec
+## Today
 
 ### 12:30 Aston Villa v Leeds · EPL
 Ref: R Jones (109 past matches)
@@ -16,6 +16,8 @@ Projected cards **4.6** (Aston Villa 1.9, Leeds 2.6)
 | Aston Villa | 2+ 4/5, 3+ 5/2* |
 | Leeds | 2+ 2/5, 3+ 23/20 |
 | Each team | 1+ 1/3, 2+ 7/5 |
+
+Elsewhere 3+ 2/9 Virgin Bet, 4+ 8/15 Virgin Bet, 5+ 6/5 Betway ✓, 6+ 13/5 Betway ✓; Pinnacle expects 4.3 (match total; ✓ = already pays our price; some count a red as two)
 
 ### 12:30 Club Brugge v Charleroi · BELG
 ⚠️ No referee yet: league average used
@@ -41,6 +43,8 @@ Projected cards **4.2** (Everton 1.9, Sunderland 2.3)
 | Sunderland | 2+ 4/7, 3+ 8/5 |
 | Each team | 1+ 2/5, 2+ 17/10* |
 
+Elsewhere 4+ 8/15 Unibet, 5+ 23/20 Unibet; Pinnacle expects 4.3 (match total; ✓ = already pays our price; some count a red as two)
+
 ### 15:00 Fulham v Brighton · EPL
 Ref: T Kirk (8 past matches) ⚠️ thin referee history
 Projected cards **3.6** (Fulham 1.8, Brighton 1.8)
@@ -51,6 +55,8 @@ Projected cards **3.6** (Fulham 1.8, Brighton 1.8)
 | Fulham | 1+ 1/4, 2+ 19/20 |
 | Brighton | 1+ 1/4, 2+ 10/11 |
 | Each team | 1+ 1/2, 2+ 5/2* |
+
+Elsewhere 3+ 3/10 Betway, 4+ 7/10 Betway; Pinnacle expects 4.0 (match total; ✓ = already pays our price; some count a red as two)
 
 ### 15:00 Ipswich v Brentford · EPL
 Ref: C Pawson (117 past matches)
@@ -63,16 +69,20 @@ Projected cards **3.7** (Ipswich 2.0, Brentford 1.7)
 | Brentford | 1+ 2/7, 2+ 21/20 |
 | Each team | 1+ 1/2, 2+ 12/5* |
 
+Elsewhere 4+ 4/11 Betway, 5+ 20/23 Betway; Pinnacle expects 4.6 (match total; ✓ = already pays our price; some count a red as two)
+
 ### 15:00 Tottenham v Bournemouth · EPL
 Ref: S Barrott (74 past matches)
 Projected cards **4.7** (Tottenham 2.1, Bournemouth 2.6)
 
 | Cards | Take only at or above |
 |---|---|
-| Match | 3+ 1/4, 4+ 4/7, 5+ 23/20, 6+ 9/4* |
+| Match | 3+ 1/4, 4+ 8/15, 5+ 23/20, 6+ 9/4* |
 | Tottenham | 2+ 7/10, 3+ 21/10* |
 | Bournemouth | 2+ 4/9, 3+ 6/5 |
 | Each team | 1+ 3/10, 2+ 13/10 |
+
+Elsewhere 4+ 8/15 Betway ✓, 5+ 23/20 Betway ✓, 6+ 12/5 Betway ✓; Pinnacle expects 4.3 (match total; ✓ = already pays our price; some count a red as two)
 
 ### 15:00 Celtic v Motherwell · SPL
 Ref: K Clancy (86 past matches)
@@ -84,6 +94,8 @@ Projected cards **2.9** (Celtic 1.2, Motherwell 1.7)
 | Celtic | 1+ 1/2, 2+ 21/10* |
 | Motherwell | 1+ 1/4, 2+ 21/20 |
 | Each team | 1+ 4/5 |
+
+Elsewhere 4+ 10/11 Virgin Bet; other bookmakers expects 3.5 (match total; ✓ = already pays our price; some count a red as two)
 
 ### 15:00 Dundee v St Mirren · SPL
 Ref: N Walsh (119 past matches)
@@ -120,7 +132,7 @@ Projected cards **4.0** (St Johnstone 1.8, Aberdeen 2.2)
 
 ### 15:00 Kortrijk v Cercle Brugge · BELG
 ⚠️ No referee yet: league average used
-Projected cards **4.5** (Kortrijk 2.5, Cercle Brugge 2.0)
+Projected cards **4.5** (Kortrijk 2.4, Cercle Brugge 2.0)
 
 Only if Sky Bet lists card markets for this match.
 
@@ -154,6 +166,8 @@ Projected cards **3.9** (Hull 2.2, Liverpool 1.7)
 | Hull | 2+ 4/6 |
 | Liverpool | 1+ 2/7, 2+ 1/1 |
 | Each team | 1+ 4/9, 2+ 2/1* |
+
+Elsewhere 3+ 2/9 Virgin Bet, 4+ 4/7 Unibet, 5+ 6/5 Unibet; Pinnacle expects 4.4 (match total; ✓ = already pays our price; some count a red as two)
 
 ### 17:45 Kilmarnock v Rangers · SPL
 Ref: D Dickinson (94 past matches)
@@ -202,6 +216,106 @@ Projected cards **4.9** (Newcastle 2.9, Man City 2.0)
 | Newcastle | 2+ 1/3, 3+ 10/11, 4+ 12/5* |
 | Man City | 2+ 8/11, 3+ 11/5* |
 | Each team | 1+ 2/7, 2+ 6/5 |
+
+Elsewhere 4+ 3/10 Virgin Bet, 5+ 4/6 Virgin Bet, 6+ 6/5 Unibet; Pinnacle expects 5.2 (match total; ✓ = already pays our price; some count a red as two)
+
+## Sunday 27 Dec
+
+### 12:00 Hearts v Hibernian · SPL
+Ref: R Lee (26 past matches)
+Projected cards **4.5** (Hearts 1.7, Hibernian 2.8)
+
+| Cards | Take only at or above |
+|---|---|
+| Match | 3+ 2/7, 4+ 4/6, 5+ 13/10 |
+| Hearts | 1+ 2/7, 2+ 11/10 |
+| Hibernian | 2+ 1/3 |
+| Each team | 1+ 2/5, 2+ 17/10 |
+
+### 12:30 Anderlecht v St Truiden · BELG
+⚠️ No referee yet: league average used
+Projected cards **4.4** (Anderlecht 2.0, St Truiden 2.4)
+
+Only if Sky Bet lists card markets for this match.
+
+| Cards | Take only at or above |
+|---|---|
+| Match | 3+ 3/10, 4+ 4/6, 5+ 11/8 |
+| Anderlecht | 2+ 4/5, 3+ 12/5* |
+| St Truiden | 2+ 8/15, 3+ 7/5 |
+| Each team | 1+ 1/3, 2+ 6/4 |
+
+### 14:00 Coventry v Chelsea · EPL
+Ref: F Hallam (9 past matches) ⚠️ thin referee history
+Projected cards **4.0** (Coventry 2.3, Chelsea 1.7)
+
+| Cards | Take only at or above |
+|---|---|
+| Match | 3+ 2/5, 4+ 20/23, 5+ 9/5* |
+| Coventry | 2+ 4/7, 3+ 17/10 |
+| Chelsea | 1+ 2/7, 2+ 21/20 |
+| Each team | 1+ 4/9, 2+ 2/1* |
+
+### 15:00 Genk v Lommel SK · BELG
+⚠️ No referee yet: league average used
+Projected cards **3.0** (Genk 1.3, Lommel SK 1.6)
+
+Only if Sky Bet lists card markets for this match.
+
+| Cards | Take only at or above |
+|---|---|
+| Match | 2+ 1/3, 3+ 20/23, 4+ 21/10* |
+| Genk | 1+ 4/9, 2+ 7/4* |
+| Lommel SK | 1+ 1/3, 2+ 6/5 |
+| Each team | 1+ 4/5 |
+
+### 16:30 Man United v Nott'm Forest · EPL
+Ref: A Madley (114 past matches)
+Projected cards **4.1** (Man United 1.7, Nott'm Forest 2.4)
+
+| Cards | Take only at or above |
+|---|---|
+| Match | 3+ 4/11, 4+ 4/5, 5+ 17/10* |
+| Man United | 1+ 2/7, 2+ 21/20 |
+| Nott'm Forest | 2+ 8/15, 3+ 6/4 |
+| Each team | 1+ 4/9, 2+ 15/8* |
+
+### 17:30 Gent v Antwerp · BELG
+⚠️ No referee yet: league average used
+Projected cards **4.2** (Gent 1.5, Antwerp 2.7)
+
+Only if Sky Bet lists card markets for this match.
+
+| Cards | Take only at or above |
+|---|---|
+| Match | 3+ 4/11, 4+ 4/5, 5+ 8/5 |
+| Gent | 1+ 4/11, 2+ 7/5 |
+| Antwerp | 2+ 2/5, 3+ 21/20 |
+| Each team | 1+ 4/9, 2+ 2/1* |
+
+### 18:15 Mechelen v Waregem · BELG
+⚠️ No referee yet: league average used
+Projected cards **4.8** (Mechelen 2.4, Waregem 2.4)
+
+Only if Sky Bet lists card markets for this match.
+
+| Cards | Take only at or above |
+|---|---|
+| Match | 4+ 1/2, 5+ 1/1, 6+ 2/1* |
+| Mechelen | 2+ 8/15, 3+ 6/4 |
+| Waregem | 2+ 8/15, 3+ 6/4 |
+| Each team | 1+ 2/7, 2+ 11/10 |
+
+### 19:00 Crystal Palace v Arsenal · EPL
+Ref: P Tierney (102 past matches)
+Projected cards **3.8** (Crystal Palace 2.4, Arsenal 1.4)
+
+| Cards | Take only at or above |
+|---|---|
+| Match | 3+ 4/9, 4+ 21/20, 5+ 9/4* |
+| Crystal Palace | 2+ 8/15 |
+| Arsenal | 1+ 2/5, 2+ 8/5 |
+| Each team | 1+ 8/15 |
 
 ## Your bets
 
